@@ -1252,6 +1252,7 @@ app.post('/api/crm/lead', auth, async (req, res) => {
     // "Respondeu" automático vale para TODOS com a ficha do CRM (não depende da "Automação RD" de Acessos).
     else if (r && r.encontrado && r.ficha) extra.podeResponder = await crm.antesDeRespondeu(r.ficha).catch(() => false);
     if (req.usuario.etiquetas) extra.etiquetas = true; // etiquetas do formulário (investimento, já vende) no cartão
+    if (r && r.encontrado && r.ficha) extra.podeDesqualificar = true; // o botão Desqualificar é de todo usuário com a ficha do CRM
     // Reunião do lead no Google Agenda (dia, hora e closer). Falha do Google nunca derruba a ficha.
     if (comAgenda) {
       // Para a extensão vai só o que o cartão mostra.
@@ -1316,7 +1317,9 @@ const semAutomacao = (req, res) => {
 /** Os motivos de perda cadastrados no RD: são as opções do botão "Desqualificar" do cartão. */
 app.get('/api/crm/motivos-perda', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return;
+    // Desqualificar vale para todo usuário com a ficha do CRM: não depende da "Automação RD" (essa é do Respondeu, da
+    // etiqueta Qualificado e da Reunião realizada).
+    if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     if (!crm.configurado()) return res.status(400).json({ erro: 'O RD Station CRM não está configurado no servidor.' });
     res.json({ ok: true, motivos: await limpezaRd.motivosDePerda() });
   } catch (err) {
@@ -1330,7 +1333,6 @@ app.get('/api/crm/motivos-perda', auth, async (req, res) => {
  */
 app.post('/api/crm/desqualificar', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return;
     if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     const { telefone, nome, contatoId, dealId, motivoId, nota } = req.body || {};
     const busca = { telefone, nome, contatoId };
@@ -1419,7 +1421,7 @@ app.post('/api/crm/realizada', auth, async (req, res) => {
  */
 app.post('/api/crm/sugestao-desqualificacao', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return;
+    // (sem a trava da automação: é parte do Desqualificar, que vale para todos)
     if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     const mensagens = Array.isArray(req.body && req.body.mensagens) ? req.body.mensagens.slice(-80) : [];
     res.json({ ok: true, ...(await sugestaoDesq.sugerir({ mensagens, motivos: await limpezaRd.motivosDePerda() })) });

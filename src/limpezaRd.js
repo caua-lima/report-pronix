@@ -170,7 +170,9 @@ async function desqualificarCard({ usuario, dealId, motivoId, nota = '' }) {
   if (!aberto(deal)) throw new Error(deal.win === false ? 'Este card já está como perdido no RD.' : 'Este card já foi fechado no RD.');
   const de = { id: idDe(deal.deal_stage), nome: crm.consertarAcentos((deal.deal_stage && deal.deal_stage.name) || '') };
   const funil = (await crm.funis()).find((f) => f.etapas.some((e) => e.id === de.id));
-  const dest = funil ? acharEtapa(funil, destino()) : null;
+  // "Desqualificados" quando o funil tem; senão a etapa de perda dele (Perdido, Não Compraram, Sem Interesse...): o botão
+  // vale para qualquer funil, e o CRM recusa a perda sem uma etapa de perda quando o funil tem uma.
+  const dest = funil ? acharEtapa(funil, destino()) || funil.etapas.find((e) => e.perdido) || null : null;
   // O campo SDR (obrigatório ao desqualificar em alguns funis) recebe o nome de quem pede. Se o campo não tem uma opção
   // com o nome dele, segue sem mexer nele: o botão tem de funcionar para qualquer SDR, em qualquer funil — o RD
   // responde se faltar algo e o cartão mostra o motivo.

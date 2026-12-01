@@ -34,6 +34,15 @@ const etapaQualificado = (funil) =>
   funil.etapas.find((e) => nomeQualificado(e) && !fechada(e)) || funil.etapas.find((e) => e.categoria === 'reuniao_agendada' && !fechada(e)) || null;
 const ALVOS = { realizada: 'reunião realizada', qualificado: 'qualificado' };
 
+/**
+ * O funil dos Closers: toda reunião realizada acaba nele, qualquer que seja o funil de origem. É o que tem "closer" no
+ * nome e uma etapa de reunião realizada ("Closers" quando há mais de um). Sem ele no CRM, vale o caminho aprendido.
+ */
+function funilDosClosers(cat, origem) {
+  const todos = cat.filter((f) => f.id !== origem.id && /closer/.test(norm(f.nome)) && f.etapas.some((e) => ehRealizada(e) && !fechada(e)));
+  return todos.find((f) => norm(f.nome) === 'closers') || todos[0] || null;
+}
+
 const DIAS_APRENDIZADO = 120;
 const AMOSTRA_POR_FUNIL = 60;
 const TTL_HANDOFF = 60 * 24 * 3600;
@@ -392,7 +401,11 @@ async function planejar({ dealId, closerNome = '', busca = {}, alvo: qual = 'rea
   }
   const onde = localizar(cat, idDe(deal.deal_stage));
   if (!onde) throw new Error('Não reconheci a etapa deste card nos funis do CRM. Tente de novo em 1 hora (a lista de funis é atualizada a cada hora).');
-  if (ehRealizada(onde.etapa) || fechada(onde.etapa) || onde.funil.etapas.some((e) => ehRealizada(e) && e.ordem < onde.etapa.ordem)) {
+  // Toda reunião realizada fica no funil dos Closers. Um card parado numa "Reunião Realizada" de OUTRO funil é corrigido
+  // pela passagem (vai para os Closers), em vez de recusado.
+  const funilCloser = !paraQualificado ? funilDosClosers(cat, onde.funil) : null;
+  const naRealizadaFora = Boolean(funilCloser) && ehRealizada(onde.etapa) && !fechada(onde.etapa);
+  if (!naRealizadaFora && (ehRealizada(onde.etapa) || fechada(onde.etapa) || onde.funil.etapas.some((e) => ehRealizada(e) && e.ordem < onde.etapa.ordem))) {
     throw new Error(`Este card já está em "${onde.etapa.nome}", na reunião realizada ou depois dela.`);
   }
   if (paraQualificado) {
@@ -405,7 +418,21 @@ async function planejar({ dealId, closerNome = '', busca = {}, alvo: qual = 'rea
   let destino = null;
   // Destino dentro do próprio funil: a etapa de qualificado (ou de reunião agendada) / a de reunião realizada.
   const alvoNoFunil = paraQualificado ? etapaQualificado(onde.funil) : onde.funil.etapas.find((e) => e.ordem > onde.etapa.ordem && ehRealizada(e));
-  if (alvoNoFunil && alvoNoFunil.ordem > onde.etapa.ordem) {
+  if (funilCloser) {
+    // Reunião realizada: o card percorre o funil dele até "Qualificado", e dali passa para os Closers (com o closer e o
+    // handoff), na etapa de reunião realizada. Não passa pela "Reunião Realizada" do funil de origem.
+    const real = funilCloser.etapas.filter((e) => ehRealizada(e) && !fechada(e)).sort((a, b) => a.ordem - b.ordem)[0];
+    if (!naRealizadaFora) {
+      const q = etapaQualificado(onde.funil);
+      if (q && q.ordem > onde.etapa.ordem) passos.push(...caminhoNoFunil(onde.funil, onde.etapa, q, fluxos));
+    }
+    const entrada = funilCloser.etapas.filter((e) => e.categoria === 'reuniao_agendada' && !fechada(e) && e.ordem < real.ordem).sort((a, b) => a.ordem - b.ordem)[0] || real;
+    passos.push({
+      tipo: 'funil', funilId: funilCloser.id, funilNome: funilCloser.nome, etapaId: entrada.id, etapaNome: entrada.nome, exigeCloser: entrada.exigeCloser === true,
+      vistos: 0, amostras: 0, como: 'closers',
+    });
+    if (entrada.id !== real.id) passos.push(...caminhoNoFunil(funilCloser, entrada, real, fluxos));
+  } else if (alvoNoFunil && alvoNoFunil.ordem > onde.etapa.ordem) {
     passos.push(...caminhoNoFunil(onde.funil, onde.etapa, alvoNoFunil, fluxos));
   } else {
     // Funil sem a etapa (ex.: Aplicação Direta): vai para o funil em que os cards dele seguiram para a reunião.

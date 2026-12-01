@@ -334,7 +334,7 @@ Para quem tem o acesso do **Desqualificar**, o painel ganha três botões. Nada 
   o funil e a etapa em que os cards dele entraram. Closer e handoff só são pedidos se a etapa exigir o closer. A
   etiqueta "Qualificado" do cartão acompanha. Com os qualificados numa coluna própria, o CRM mostra quem qualificou e
   não chegou na reunião.
-- **Reunião realizada →** — no card que fica. Mostra o caminho que o card vai fazer até a etapa de reunião
+- **Reunião realizada →** — a reunião realizada é **sempre no funil dos Closers**: o card percorre o funil de origem até "Qualificado" (ex.: SMQL: Contato iniciado → Respondeu → Qualificado), muda para o funil Closers (etapa de reunião agendada, com o closer e o handoff) e termina em "Reunião Realizada" do Closers. Card parado em "Reunião Realizada" de outro funil é levado para o Closers por este botão. No card que fica. Mostra o caminho que o card vai fazer até a etapa de reunião
   realizada, o closer (já escolhido quando a agenda do Google tem a reunião) e de onde vem o handoff; confirmado,
   move passo a passo, conferindo cada passagem, e para no primeiro erro dizendo o que já foi feito.
   - As etapas são reconhecidas pela **categoria** que o CRM dá a cada uma (resposta, reunião agendada, reunião
@@ -597,9 +597,9 @@ vendo o aviso, não consulta o RD nem desenha nada. Sem o Report PRONIX, o Close
 
 ### Desqualificar pelo WhatsApp
 
-No cartão do lead, o botão **Desqualificar** (para quem tem a automação do cartão) mostra os motivos de
+No cartão do lead, o botão **Desqualificar** (para **todo usuário com a ficha do CRM**, sem depender da "Automação RD") mostra os motivos de
 perda cadastrados no RD; escolhido o motivo e confirmado, o card do lead vira **perda** com esse motivo,
-vai para "Desqualificados" (se o funil dele tiver essa etapa) e o campo SDR recebe o seu nome — sem abrir o
+vai para "Desqualificados" (se o funil dele não tiver essa etapa, vai para a etapa de perda do próprio funil, ex.: Não Compraram) e o campo SDR recebe o seu nome — sem abrir o
 card no RD. Só vale o card em aberto do lead da conversa (o servidor confere na ficha), e a mudança entra
 no registro da limpeza: aparece no relatório por motivo e dá para **desfazer** pelo painel
 (`GET /api/crm/motivos-perda`, `POST /api/crm/desqualificar`, `desqualificarCard` em `src/limpezaRd.js`).

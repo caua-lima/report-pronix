@@ -1543,6 +1543,7 @@
   const ficha = {
     ligada: true, cartaoLocal: true, minimizada: false, chave: null, fechadaPara: null, seq: 0, timer: null, vigia: null, ultimoEstado: null,
     pos: null, // { left, top } quando o usuário arrastou o cartão; null = lugar padrão
+    podeDesqualificar: false, // todo usuário com a ficha do CRM pode desqualificar (o servidor confirma)
     automacao: false, // o master ligou a automação para esta chave (mover para "Respondeu", etiqueta e agendamento)
     etiquetas: false, // o master ligou as etiquetas do formulário (investimento e se já vende)
     conversa: null, // { telefone, nome } da conversa aberta: é por ela que o servidor lembra a etiqueta
@@ -2249,6 +2250,8 @@
   // ---------------------------------------------------------------- desqualificar pelo cartão
   // Os motivos de perda do RD (buscados uma vez por página).
   let motivosDePerda = null;
+  /** Desqualificar é de todo usuário com a ficha do CRM (o servidor manda podeDesqualificar); não depende da automação. */
+  const podeDesqualificar = () => ficha.automacao === true || ficha.podeDesqualificar === true;
   /** O card do lead que pode ser desqualificado: o escolhido na ficha, ainda em aberto. */
   function cardParaDesqualificar(estado) {
     if (!estado || estado.tipo !== 'ok' || !estado.ficha) return null;
@@ -2460,7 +2463,7 @@
     // A perda vem da própria ficha do RD: aparece para quem vê o cartão, com ou sem as outras etiquetas ligadas.
     const perda = perdaNoRd(estado.ficha);
     const historico = estado.ficha && estado.ficha.historicoComercial;
-    if (!ficha.automacao && !ficha.etiquetas && !perda && !historico) return null;
+    if (!ficha.automacao && !ficha.etiquetas && !perda && !historico && !podeDesqualificar()) return null;
     const itens = [];
     // O lead JÁ passou pelos closers (comprou, fez reunião, teve reunião marcada): é a 1ª coisa que se vê, para todos.
     if (historico && historico.resumo) {
@@ -2507,7 +2510,7 @@
       itens.push({ tipo: 'botao', id: 'cr-audio-btn', texto: '⚙ Áudio', cor: '#a39e93', borda: '#55515b', titulo: 'Escolher o microfone e de onde vem a voz do lead', acao: { tipo: 'audioLigacao' } });
     }
     // Desqualificar: só no card em aberto do lead, para quem tem a automação do cartão.
-    const paraPerder = ficha.automacao && !perda ? cardParaDesqualificar(estado) : null;
+    const paraPerder = podeDesqualificar() && !perda ? cardParaDesqualificar(estado) : null;
     if (paraPerder && !estado.desq) itens.push({ tipo: 'botao', id: 'cr-desqualificar-btn', texto: 'Desqualificar', cor: '#ff6f5c', borda: '#ff6f5c', titulo: 'Dar perda no RD com um motivo, sem abrir o card', acao: { tipo: 'desqAbrir' } });
     return itens;
   }
@@ -2523,7 +2526,7 @@
       enviarMarca(ficha.conversa, campos);
     };
     const perda = perdaNoRd(estado.ficha);
-    const card = ficha.automacao && !perda ? cardParaDesqualificar(estado) : null;
+    const card = podeDesqualificar() && !perda ? cardParaDesqualificar(estado) : null;
     const d = estado.desq;
     switch (acao.tipo) {
       case 'qualificado':
@@ -2580,7 +2583,7 @@
   function modeloDoCartao(estado) {
     if (!estado || !estado.tipo || ['carregando', 'sem-conversa', 'outra-extensao'].includes(estado.tipo)) return null;
     const perda = perdaNoRd(estado.ficha);
-    const paraPerder = ficha.automacao && !perda ? cardParaDesqualificar(estado) : null;
+    const paraPerder = podeDesqualificar() && !perda ? cardParaDesqualificar(estado) : null;
     const d = paraPerder && estado.desq ? estado.desq : null;
     const r = resumos.get(ficha.chave) || null;
     return {
@@ -2651,7 +2654,7 @@
       }
     }
     const perda = perdaNoRd(estado.ficha);
-    const paraPerder = ficha.automacao && !perda ? cardParaDesqualificar(estado) : null;
+    const paraPerder = podeDesqualificar() && !perda ? cardParaDesqualificar(estado) : null;
     if (paraPerder && estado.desq) linha.appendChild(caixaDesqualificar(estado, paraPerder));
     if (estado.aviso) linha.appendChild(elem('div', `flex-basis:100%;font-size:11px;color:${estado.aviso.erro ? '#ff6f5c' : '#3ddc84'}`, estado.aviso.texto));
     return linha;
@@ -2843,6 +2846,7 @@
     // Automação (mover para "Respondeu", etiqueta e agendamento): o servidor diz se o master ligou para esta chave.
     ficha.automacao = r.automacao === true;
     ficha.etiquetas = r.etiquetas === true; // etiquetas do formulário: permissão própria
+    ficha.podeDesqualificar = r.podeDesqualificar === true;
     // podeResponder vem para todos (o "Respondeu" automático não depende da automação); marca e reunião, só com ela.
     const extras = ficha.automacao ? { marca: r.marca || null, podeResponder: r.podeResponder === true, reuniao: r.reuniao || null } : { podeResponder: r.podeResponder === true };
     // Sem ficha do CRM para este usuário (CRM desligado no servidor ou popup do lead desligado): sem cartão.

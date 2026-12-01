@@ -26,7 +26,7 @@ function servidorFalso({ automacao = true, podeResponder = true, marca = SEM_MAR
     const msg = JSON.parse(JSON.stringify(original));
     if (msg.action === 'crmLead') {
       pedidos.ficha.push(msg);
-      return { ok: true, configurado: true, encontrado: true, ficha: fichaDoRd(etapa), ...(automacao ? { automacao: true, podeResponder, marca: { ...atual } } : {}) };
+      return { ok: true, configurado: true, encontrado: true, ficha: fichaDoRd(etapa), podeDesqualificar: true, ...(automacao ? { automacao: true, podeResponder, marca: { ...atual } } : {}) };
     }
     if (msg.action === 'crmRespondeu') {
       pedidos.respondeu.push(msg);
@@ -116,7 +116,8 @@ test('não tenta mover: card já adiante, automação desligada para a chave, ou
   assert.equal(adiante.pedidos.respondeu.length, 0);
   assert.equal(desligada.pedidos.respondeu.length, 0);
   assert.equal(desligada.pedidos.marca.length, 0);
-  assert.equal(p2.document.getElementById('cr-etiquetas'), null, 'sem automação o cartão não tem etiquetas');
+  const caixa2 = p2.document.getElementById('cr-etiquetas');
+  assert.deepEqual(caixa2 ? [...caixa2.children].map((x) => x.id) : [], ['cr-ligacao-btn', 'cr-audio-btn', 'cr-desqualificar-btn'], 'sem automação: o Desqualificar aparece, mas nada de etiquetas nem Respondeu/Qualificado');
   assert.equal(leadPrimeiro.pedidos.respondeu.length, 0);
   p1.fechar();
   p2.fechar();
@@ -462,11 +463,10 @@ test('Desqualificar: escolhe o motivo do RD, confirma e o cartão mostra DESQUAL
   assert.equal(caixa(), null);
 });
 
-test('Desqualificar: sem a automação do cartão o botão não aparece; cancelar fecha sem dar perda', async () => {
+test('Desqualificar: o botão aparece para todo usuário com a ficha (mesmo sem a automação do cartão); cancelar fecha sem dar perda', async () => {
   const sem = abrir(servidorFalso({ automacao: false, etapa: 'Respondeu' }));
   await fichaNaTela(sem);
-  await dormir(60);
-  assert.equal(sem.document.getElementById('cr-desqualificar-btn'), null);
+  await esperar(() => sem.document.getElementById('cr-desqualificar-btn'), { motivo: 'botão sem automação' });
 
   const srv = servidorFalso({ etapa: 'Respondeu' });
   const original = srv.aoEnviar;

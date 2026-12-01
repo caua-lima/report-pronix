@@ -131,7 +131,7 @@ global.fetch = async (url, opts = {}) => {
     if (rota === '/pipeline') {
       const f = FUNIS.find((x) => x.id === corpo.deal_pipeline_id);
       const destino = f.deal_stages.find((e) => e.id === corpo.deal_stage_id);
-      if (destino.exige_closer && !corpo.user_id) return ok({ codigo: 'CLOSER_OBRIGATORIO', mensagem: 'Diga quem é o closer.' }, 422);
+      if ((destino.exige_closer || exigeSemAvisar.has(destino.id)) && !corpo.user_id) return ok({ codigo: 'CLOSER_OBRIGATORIO', mensagem: 'Diga quem é o closer.' }, 422);
       if (corpo.user_id && !c.handoff && !corpo.handoff) return ok({ codigo: 'HANDOFF_OBRIGATORIO', mensagem: 'Falta o handoff.' }, 422);
       return sobe({ deal_pipeline: { id: f.id, name: f.name }, deal_stage: { id: destino.id, name: destino.name }, user: { id: corpo.user_id, name: 'closer' }, closerDefinido: true, ...(corpo.handoff ? { handoff: { text: corpo.handoff } } : {}) });
     }
@@ -170,7 +170,8 @@ test('funil que vai até a reunião: Qualificado → Reunião Agendada (closer +
   await closers.criar('Giovane Romano', 'giovane@x.test'); // cadastrado aqui, mas sem usuário no CRM
   await fluxo.guardarHandoff({ dados: DADOS_REPORT, sdr: 'Cauã Lima', reportId: 'r1', vinculo: { dealId: 'd-mql', contatoId: 'c1' } });
   const plano = await fluxo.planejar({ dealId: 'd-mql', closerNome: 'Paulo Henrique' });
-  assert.deepEqual(plano.passos.map((p) => [p.tipo, p.etapaNome, p.exigeCloser]), [['etapa', 'Qualificado', false], ['etapa', 'Reunião Agendada', true], ['etapa', 'Reunião Realizada', false]]);
+  assert.deepEqual(plano.passos.map((p) => [p.tipo, p.etapaNome, p.exigeCloser]), [['etapa', 'Qualificado', false], ['funil', 'Reunião Agendada', true], ['etapa', 'Reunião Realizada', false]]);
+  assert.deepEqual(plano.passos.map((p) => p.funilNome), ['Funil MQL', 'Closers', 'Closers'], 'a reunião realizada é sempre no funil dos closers');
   assert.equal(plano.closerSugerido, 'u-ph', 'o closer da agenda vem escolhido');
   assert.deepEqual(plano.closers, [{ id: 'u-ph', nome: 'Paulo Henrique Pagoti' }, { id: 'u-pedro', nome: 'Pedro Henrique Melo Palermo' }, { id: 'u-zoe', nome: 'Zoe Closer' }],
     'os cadastrados (pelas palavras do nome) e os donos das reuniões realizadas — nunca um SDR');
@@ -179,27 +180,26 @@ test('funil que vai até a reunião: Qualificado → Reunião Agendada (closer +
   assert.deepEqual(plano.faltando, []);
 
   const r = await fluxo.executar({ usuario: { nome: 'Cauã Lima' }, dealId: 'd-mql', assinatura: plano.assinatura, closerId: 'u-ph' });
-  assert.deepEqual(r.feitos, ['Qualificado', 'Reunião Agendada', 'Reunião Realizada', 'Closer: Paulo Henrique Pagoti']);
+  assert.deepEqual(r.feitos, ['Qualificado', 'Closers › Reunião Agendada', 'Reunião Realizada', 'Closer: Paulo Henrique Pagoti']);
   assert.deepEqual(escritas.map((e) => [e.caminho, e.corpo.deal_stage_id, e.corpo.user_id || '']), [
-    ['/deals/d-mql/stage', 'e-qual', ''], ['/deals/d-mql/stage', 'e-agend', 'u-ph'], ['/deals/d-mql/stage', 'e-real', ''],
+    ['/deals/d-mql/stage', 'e-qual', ''], ['/deals/d-mql/pipeline', 'c-agend', 'u-ph'], ['/deals/d-mql/stage', 'c-real', ''],
   ]);
   assert.match(escritas[1].corpo.handoff, /^Nome: Lead Teste/);
-  assert.equal(cards['d-mql'].deal_stage.id, 'e-real');
+  assert.equal(cards['d-mql'].deal_stage.id, 'c-real');
 });
 
-test('Aplicação Direta: sai de "Aplicou", vai para o funil Closers em "Reunião Agendada" (como os cards que já foram) e chega na realizada', async () => {
+test('Aplicação Direta: vai direto para o funil Closers em "Reunião Agendada" e chega na realizada', async () => {
   reiniciar();
   const plano = await fluxo.planejar({ dealId: 'd-ad' });
-  assert.deepEqual(plano.passos.map((p) => [p.tipo, p.funilNome, p.etapaNome]), [['etapa', 'Aplicação Direta', 'Aplicou'], ['funil', 'Closers', 'Reunião Agendada'], ['etapa', 'Closers', 'Reunião Realizada']]);
-  assert.equal(plano.passos[1].vistos, 3, '3 de 3 cards do Aplicação Direta foram para o Closers');
+  assert.deepEqual(plano.passos.map((p) => [p.tipo, p.funilNome, p.etapaNome]), [['funil', 'Closers', 'Reunião Agendada'], ['etapa', 'Closers', 'Reunião Realizada']]);
   assert.equal(plano.handoff.doReport, null);
   await assert.rejects(fluxo.executar({ dealId: 'd-ad', assinatura: plano.assinatura, closerId: 'u-ph' }), /Falta o handoff/);
   const r = await fluxo.executar({ dealId: 'd-ad', assinatura: plano.assinatura, closerId: 'u-ph', handoff: 'Lead quer começar no Mercado Livre, tem R$ 5 mil e decide sozinho.' });
-  assert.deepEqual(r.feitos, ['Aplicou', 'Closers › Reunião Agendada', 'Reunião Realizada', 'Closer: Paulo Henrique Pagoti']);
-  assert.deepEqual(escritas.map((e) => e.caminho), ['/deals/d-ad/stage', '/deals/d-ad/pipeline', '/deals/d-ad/stage']);
-  assert.equal(escritas[1].corpo.deal_pipeline_id, 'f-clo');
-  assert.equal(escritas[1].corpo.user_id, 'u-ph');
-  assert.match(escritas[1].corpo.handoff, /Mercado Livre/);
+  assert.deepEqual(r.feitos, ['Closers › Reunião Agendada', 'Reunião Realizada', 'Closer: Paulo Henrique Pagoti']);
+  assert.deepEqual(escritas.map((e) => e.caminho), ['/deals/d-ad/pipeline', '/deals/d-ad/stage']);
+  assert.equal(escritas[0].corpo.deal_pipeline_id, 'f-clo');
+  assert.equal(escritas[0].corpo.user_id, 'u-ph');
+  assert.match(escritas[0].corpo.handoff, /Mercado Livre/);
 });
 
 test('nada muda sem conferir: card que mudou depois do plano, card já na realizada, closer fora da lista', async () => {
@@ -207,7 +207,9 @@ test('nada muda sem conferir: card que mudou depois do plano, card já na realiz
   const plano = await fluxo.planejar({ dealId: 'd-mql' });
   cards['d-mql'] = { ...cards['d-mql'], deal_stage: { id: 'e-qual', name: 'Qualificado' } };
   await assert.rejects(fluxo.executar({ dealId: 'd-mql', assinatura: plano.assinatura, closerId: 'u-ph', handoff: 'x'.repeat(60) }), /O card mudou/);
-  await assert.rejects(fluxo.planejar({ dealId: 'd-real' }), /já está em "Reunião Realizada"/);
+  reiniciar();
+  cards['d-clo'] = { ...cards['d-mql'], id: 'd-clo', _id: 'd-clo', deal_stage: { id: 'c-real', name: 'Reunião Realizada' } };
+  await assert.rejects(fluxo.planejar({ dealId: 'd-clo' }), /já está em "Reunião Realizada"/);
   reiniciar();
   const p2 = await fluxo.planejar({ dealId: 'd-mql' });
   await assert.rejects(fluxo.executar({ dealId: 'd-mql', assinatura: p2.assinatura, closerId: 'u-isa', handoff: 'x'.repeat(60) }), /Escolha um closer da lista/);
@@ -221,13 +223,14 @@ test('o CRM recusou no meio: para ali e diz o que já foi feito', async () => {
   await assert.rejects(fluxo.executar({ dealId: 'd-mql', assinatura: plano.assinatura, closerId: 'u-ph' }), /Campo obrigatório da etapa: Data da reunião/);
 });
 
-test('funil sem caminho conhecido (nenhum card dele chegou na reunião e há dois funis com a etapa): não adivinha', async () => {
+test('sem histórico de cards que chegaram na reunião: a realizada continua sendo no funil Closers', async () => {
   reiniciar();
   semHistorico = true;
   await db.cacheDel('crm:fluxos2');
   await db.cacheDel('crm:fluxos2:ultimo'); // a cópia longa (o clique usa a última versão quando a fresca venceu)
   try {
-    await assert.rejects(fluxo.planejar({ dealId: 'd-ad' }), /Não sei para qual funil os cards de "Aplicação Direta" vão/);
+    const plano = await fluxo.planejar({ dealId: 'd-ad' });
+    assert.deepEqual(plano.passos.map((p) => [p.funilNome, p.etapaNome]), [['Closers', 'Reunião Agendada'], ['Closers', 'Reunião Realizada']]);
   } finally {
     semHistorico = false;
     await db.cacheDel('crm:fluxos2');
@@ -298,19 +301,19 @@ test('Reunião realizada: o handoff do report (editado) e as informações da li
 
 test('Reunião realizada: o CRM pede o closer numa etapa que a lista de funis não marca — refaz a troca com o closer', async () => {
   reiniciar();
-  const agend = FUNIS[0].deal_stages.find((e) => e.id === 'e-agend');
+  const agend = FUNIS.find((f) => f.id === 'f-clo').deal_stages.find((e) => e.id === 'c-agend');
   agend.exige_closer = false; // o funil não diz…
-  exigeSemAvisar.add('e-agend'); // …mas o CRM recusa sem o closer (422 CLOSER_OBRIGATORIO)
+  exigeSemAvisar.add('c-agend'); // …mas o CRM recusa sem o closer (422 CLOSER_OBRIGATORIO)
   await db.cacheDel('crm:funis3');
   try {
     await fluxo.guardarHandoff({ dados: DADOS_REPORT, sdr: 'Cauã Lima', reportId: 'r9', vinculo: { dealId: 'd-mql' } });
     const plano = await fluxo.planejar({ dealId: 'd-mql' });
     assert.equal(plano.precisaCloser, false);
     const r = await fluxo.executar({ dealId: 'd-mql', assinatura: plano.assinatura, closerId: 'u-ph' });
-    assert.equal(cards['d-mql'].deal_stage.id, 'e-real');
+    assert.equal(cards['d-mql'].deal_stage.id, 'c-real');
     assert.equal(cards['d-mql'].user.id, 'u-ph');
     assert.ok(r.feitos.includes('Closer: Paulo Henrique Pagoti'), r.feitos.join(' › '));
-    const tentativas = escritas.filter((e) => e.caminho === '/deals/d-mql/stage' && e.corpo.deal_stage_id === 'e-agend');
+    const tentativas = escritas.filter((e) => e.caminho === '/deals/d-mql/pipeline' && e.corpo.deal_stage_id === 'c-agend');
     assert.deepEqual(tentativas.map((e) => e.corpo.user_id || ''), ['', 'u-ph'], 'primeiro sem o closer, depois com ele');
   } finally {
     agend.exige_closer = true;
@@ -363,4 +366,13 @@ test('caminho com o aprendizado vencido: o clique usa a última versão na hora 
   } finally {
     listaLenta = false;
   }
+});
+
+test('Reunião realizada: card parado na "Reunião Realizada" de outro funil é corrigido — vai para a realizada do funil Closers, com closer e handoff', async () => {
+  reiniciar();
+  const plano = await fluxo.planejar({ dealId: 'd-real' });
+  assert.deepEqual(plano.passos.map((p) => [p.tipo, p.funilNome, p.etapaNome]), [['funil', 'Closers', 'Reunião Agendada'], ['etapa', 'Closers', 'Reunião Realizada']]);
+  await fluxo.executar({ dealId: 'd-real', assinatura: plano.assinatura, closerId: 'u-ph', handoff: 'Lead quer começar no Mercado Livre, tem R$ 5 mil e decide sozinho.' });
+  assert.equal(cards['d-real'].deal_stage.id, 'c-real');
+  assert.equal(cards['d-real'].deal_pipeline.id, 'f-clo');
 });

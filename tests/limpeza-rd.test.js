@@ -361,7 +361,7 @@ test('desqualificar pelo cartão: o card vira perda com o motivo escolhido, vai 
   assert.equal(escritas.length, 0);
 });
 
-test('desqualificar: rotas do cartão — motivos do RD e a perda só no card do lead da conversa, para quem tem a automação', async () => {
+test('desqualificar: rotas do cartão — motivos do RD e a perda só no card do lead da conversa, para todo usuário com a ficha do CRM (não só quem tem a automação)', async () => {
   const servidor = http.createServer(app);
   await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${servidor.address().port}`;
@@ -379,11 +379,16 @@ test('desqualificar: rotas do cartão — motivos do RD e a perda só no card do
       const r = await fetch(base + rota, { method: metodo, headers: { 'Content-Type': 'application/json', 'x-cr-key': u.chave }, body: corpo ? JSON.stringify(corpo) : undefined });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
-    assert.equal((await chamar('GET', '/api/crm/motivos-perda', undefined, semAutomacao)).status, 403);
+    await usuarios.definirFichaCrm(semAutomacao.id, false);
+    assert.equal((await chamar('GET', '/api/crm/motivos-perda', undefined, semAutomacao)).status, 403, 'sem a ficha do CRM não entra');
     const m = await chamar('GET', '/api/crm/motivos-perda', undefined, comAutomacao);
     assert.deepEqual(m.json.motivos.map((x) => x.nome), ['Nunca Respondeu (SDR)', 'Parou de Responder (SDR/Closer)', 'Outros']);
 
     assert.equal((await chamar('POST', '/api/crm/desqualificar', { telefone: '5511900000002', dealId: 'd2', motivoId: 'm3' }, semAutomacao)).status, 403);
+    await usuarios.definirFichaCrm(semAutomacao.id, true); // ficha do CRM sem "Automação RD": desqualificar funciona igual
+    assert.equal((await chamar('GET', '/api/crm/motivos-perda', undefined, semAutomacao)).status, 200);
+    assert.equal((await chamar('POST', '/api/crm/desqualificar', { telefone: '5511900000002', dealId: 'd5', motivoId: 'm3' }, semAutomacao)).status, 400, 'o card de outro lead continua protegido');
+    assert.equal(escritas.length, 0);
     const deOutro = await chamar('POST', '/api/crm/desqualificar', { telefone: '5511900000002', dealId: 'd5', motivoId: 'm3' }, comAutomacao);
     assert.equal(deOutro.status, 400, 'card que não é do lead da conversa não é mexido');
     assert.match(deOutro.json.erro, /não é do lead desta conversa/);
@@ -412,6 +417,18 @@ test('desqualificar: funil sem a etapa Desqualificados só marca a perda no luga
     assert.deepEqual(r, { motivo: 'Outros', etapa: 'Contato iniciado', dealId: 'd3' }, 'fica na etapa em que estava');
     assert.deepEqual(escritas[0].corpo, { deal: { win: false, deal_lost_reason_id: 'm3', deal_custom_fields: [] } }, 'sem mudar de etapa e sem mexer no campo SDR');
     assert.equal(deals.d3.win, false);
+  } finally {
+    crm.funis = funisAntes;
+  }
+});
+
+test('desqualificar: funil sem "Desqualificados" usa a etapa de perda do próprio funil (ex.: Não Compraram)', async () => {
+  const funisAntes = crm.funis;
+  crm.funis = async () => [{ id: 'f2', nome: 'Closers', etapas: [{ id: 'e1', nome: 'Contato iniciado', ordem: 0 }, { id: 'e8', nome: 'Não Compraram', ordem: 1, perdido: true }] }];
+  try {
+    const r = await limpeza.desqualificarCard({ usuario: EU, dealId: 'd3', motivoId: 'm3' });
+    assert.equal(r.etapa, 'Não Compraram');
+    assert.equal(escritas[0].corpo.deal_stage_id, 'e8');
   } finally {
     crm.funis = funisAntes;
   }
