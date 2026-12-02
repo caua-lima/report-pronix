@@ -73,8 +73,21 @@
       <button class="btn sec" id="anexar" type="button">📎 Anexar .txt</button>
       <input id="arquivo" type="file" accept=".txt,text/plain,.zip" class="hidden" />
     </div>
-    <div class="dica">Também vale o <b>Exportar conversa</b> do WhatsApp (sem mídia): salve o arquivo e anexe aqui. O .txt vem direto; se vier em .zip, abra e anexe o .txt de dentro.</div>
-    <button class="btn bloco" id="gerar" type="button" style="margin-top:14px">Gerar handoff</button>
+    <div class="linha">
+      <button class="btn sec" id="anexarAudio" type="button">🎤 Anexar áudios</button>
+      <button class="btn sec" id="anexarPrint" type="button">🖼️ Anexar prints</button>
+      <input id="arquivoAudio" type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.aac,.wav" multiple class="hidden" />
+      <input id="arquivoPrint" type="file" accept="image/*" multiple class="hidden" />
+    </div>
+    <label for="quem">Quem falou nos áudios</label>
+    <select id="quem"><option value="LEAD">Lead</option><option value="VENDEDOR">Eu (vendedor)</option></select>
+    <div id="fila" class="dica"></div>
+    <div class="linha">
+      <button class="btn sec" id="copiarConversa" type="button">Copiar conversa</button>
+      <button class="btn sec" id="baixarConversa" type="button">Baixar conversa (.txt)</button>
+    </div>
+    <div class="dica">Áudios: no WhatsApp, segure o áudio › Compartilhar/Salvar e anexe aqui. Eles são transcritos sozinhos quando você toca em gerar. Também vale o <b>Exportar conversa</b> do WhatsApp (sem mídia): salve o arquivo e anexe aqui. O .txt vem direto; se vier em .zip, abra e anexe o .txt de dentro.</div>
+    <button class="btn bloco" id="gerar" type="button" style="margin-top:14px">Transcrever e gerar handoff</button>
     <div class="status" id="status"></div>
   </div>
 
@@ -146,9 +159,55 @@
     $('arquivo').value = ''; msg('status', 'Conversa carregada: ' + f.name, 'ok');
   });
 
+  // ---- áudios e prints: ficam na fila e são lidos (transcritos) quando toca em gerar ----
+  var fila = [];
+  function atualizarFila() { $('fila').textContent = fila.length ? fila.length + ' anexo(s) para ler: ' + fila.map(function (f) { return f.arq.name; }).join(', ') : ''; }
+  function adicionar(arquivos, tipo) { Array.prototype.forEach.call(arquivos, function (a) { if (a && a.size) fila.push({ arq: a, tipo: tipo, quem: $('quem').value }); }); atualizarFila(); }
+  $('anexarAudio').addEventListener('click', function () { $('arquivoAudio').click(); });
+  $('anexarPrint').addEventListener('click', function () { $('arquivoPrint').click(); });
+  $('arquivoAudio').addEventListener('change', function () { adicionar($('arquivoAudio').files, 'audio'); $('arquivoAudio').value = ''; });
+  $('arquivoPrint').addEventListener('change', function () { adicionar($('arquivoPrint').files, 'print'); $('arquivoPrint').value = ''; });
+  function paraBase64(blob) { return new Promise(function (ok, erro) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); }; fr.onerror = function () { erro(new Error('Não consegui ler o arquivo.')); }; fr.readAsDataURL(blob); }); }
+  // Foto de celular é grande: reduz para caber no envio (máx. 1600px de largura, JPEG).
+  async function reduzirImagem(arq) {
+    var bmp = await createImageBitmap(arq), esc = Math.min(1, 1600 / bmp.width);
+    var c = document.createElement('canvas'); c.width = Math.round(bmp.width * esc); c.height = Math.round(bmp.height * esc);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return paraBase64(await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.85); }));
+  }
+  function juntar(linha) { var t = $('texto').value.replace(/\s+$/, ''); $('texto').value = (t ? t + '\n' : '') + linha; }
+  async function lerFila() {
+    var feitos = 0, total = fila.length;
+    while (fila.length) {
+      var it = fila[0];
+      msg('status', 'Lendo anexo ' + (feitos + 1) + ' de ' + total + ' (' + it.arq.name + ')…');
+      if (it.tipo === 'audio') {
+        var a = await api('/api/transcrever', { audioBase64: await paraBase64(it.arq), nome: it.arq.name });
+        juntar((it.quem === 'VENDEDOR' ? 'VENDEDOR' : 'LEAD') + ' (áudio): ' + ((a.texto || '').trim() || '[áudio sem fala reconhecida]'));
+      } else {
+        var p = await api('/api/ler-imagem', { imagemBase64: await reduzirImagem(it.arq) });
+        if (!(p.texto || '').trim()) throw new Error('Não achei conversa no print ' + it.arq.name + '.');
+        juntar(p.texto.trim());
+      }
+      fila.shift(); feitos++; atualizarFila();
+    }
+  }
+  $('copiarConversa').addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText($('texto').value); msg('status', 'Conversa copiada.', 'ok'); } catch (_) { msg('status', 'Não consegui copiar. Selecione o texto do campo.', 'erro'); }
+  });
+  $('baixarConversa').addEventListener('click', function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('texto').value], { type: 'text/plain' }));
+    a.download = 'conversa-' + ($('nome').value.trim().replace(/[^\w-]+/g, '-') || 'lead') + '.txt'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
   async function gerar(forcarNovo) {
-    var texto = $('texto').value.trim();
     if (!chave()) return msg('status', 'Coloque a sua chave.', 'erro');
+    if (fila.length) {
+      $('gerar').disabled = true;
+      try { await lerFila(); } catch (e) { $('gerar').disabled = false; return msg('status', e.message + ' Os anexos que faltam continuam na fila.', 'erro'); }
+      $('gerar').disabled = false;
+    }
+    var texto = $('texto').value.trim();
     if (!texto) return msg('status', 'Cole ou anexe a conversa antes de gerar.', 'erro');
     guardar('crChave', chave()); guardar('crCelNome', $('nome').value.trim());
     $('gerar').disabled = true; $('dup').classList.add('hidden'); $('resultado').classList.add('hidden'); $('crm').classList.add('hidden');

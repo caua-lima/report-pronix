@@ -599,7 +599,7 @@ vendo o aviso, não consulta o RD nem desenha nada. Sem o Report PRONIX, o Close
 
 Página enxuta para o celular (abra `/celular` no navegador do aparelho, com a mesma chave da extensão): cole a
 conversa copiada do WhatsApp (ou anexe o .txt do **Exportar conversa**), gere o handoff e **copie**, **compartilhe** ou
-baixe o PDF. Mais abaixo, **Passar para Reunião realizada** busca o card do lead pelo telefone/nome, mostra o
+baixe o PDF. Dá para anexar **áudios** (transcritos sozinhos) e **prints** (lidos como conversa) — o botão "Transcrever e gerar handoff" lê tudo e gera de uma vez — e copiar ou baixar a conversa montada (`/api/transcrever`, `/api/ler-imagem`). Mais abaixo, **Passar para Reunião realizada** busca o card do lead pelo telefone/nome, mostra o
 caminho até o funil dos Closers, pede o closer e, ao confirmar, move o card com este handoff (mesmas rotas e regras
 do painel lateral, inclusive a "Automação RD" desse botão). Usa `/api/report-texto`, `/api/crm/lead` e `/api/crm/realizada`.
 

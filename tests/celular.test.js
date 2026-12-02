@@ -23,9 +23,9 @@ test('/celular abre a página do handoff no celular, e ela só usa rotas que exi
     const html = await r.text();
     assert.match(html, /name="viewport"/);
     const rotas = [...html.matchAll(/(?:api\(|fetch\()\s*'(\/api\/[a-z/-]+)/g)].map((m) => m[1]);
-    for (const x of ['/api/report-texto', '/api/report-base/', '/api/crm/lead', '/api/crm/realizada/plano', '/api/crm/realizada']) assert.ok(rotas.includes(x), 'faltou ' + x);
+    for (const x of ['/api/report-texto', '/api/report-base/', '/api/crm/lead', '/api/crm/realizada/plano', '/api/crm/realizada', '/api/transcrever', '/api/ler-imagem']) assert.ok(rotas.includes(x), 'faltou ' + x);
     const existentes = (app._router.stack || []).filter((l) => l.route).map((l) => l.route.path);
-    for (const x of ['/api/report-texto', '/api/crm/lead', '/api/crm/realizada/plano', '/api/crm/realizada']) assert.ok(existentes.includes(x), 'rota sumiu: ' + x);
+    for (const x of ['/api/report-texto', '/api/crm/lead', '/api/crm/realizada/plano', '/api/crm/realizada', '/api/transcrever', '/api/ler-imagem']) assert.ok(existentes.includes(x), 'rota sumiu: ' + x);
   } finally {
     await new Promise((r) => s.close(r));
   }
