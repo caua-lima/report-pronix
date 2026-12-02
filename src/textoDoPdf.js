@@ -108,15 +108,26 @@ function textoDoPdf(buf) {
     pos = fim + 9;
     const dic = s.slice(Math.max(0, s.lastIndexOf(' obj', i)), i);
     if (/\/Subtype\s*\/Image/.test(dic) || fim - ini > MAX_STREAM) continue;
-    let dados = buf.subarray(ini, fim);
+    // O tamanho certo vem do /Length do dicionário. Sem ele, tira só a quebra de linha antes do "endstream" — tirar
+    // TODAS cortava o fim dos dados quando o último byte comprimido era 10 ou 13 (acontece por acaso) e o PDF ficava
+    // "sem texto".
+    const tam = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dic);
+    let dados = tam && ini + Number(tam[1]) <= fim ? buf.subarray(ini, ini + Number(tam[1])) : buf.subarray(ini, fim);
     if (/\/FlateDecode/.test(dic)) {
-      let fimDados = dados.length;
-      while (fimDados > 0 && (dados[fimDados - 1] === 10 || dados[fimDados - 1] === 13)) fimDados--;
-      try {
-        dados = zlib.inflateSync(dados.subarray(0, fimDados), { maxOutputLength: 64 * 1024 * 1024 });
-      } catch (_e) {
-        continue;
+      const opcoes = { maxOutputLength: 64 * 1024 * 1024 };
+      const tentativas = [dados];
+      if (!tam) {
+        let f = dados.length;
+        if (dados[f - 1] === 10) f--;
+        if (dados[f - 1] === 13) f--;
+        tentativas.unshift(dados.subarray(0, f));
       }
+      let lido = null;
+      for (const t of tentativas) {
+        try { lido = zlib.inflateSync(t, opcoes); break; } catch (_e) { /* tenta a próxima */ }
+      }
+      if (!lido) continue;
+      dados = lido;
     } else if (/\/Filter/.test(dic)) continue; // outro tipo de compressão: não é o PDF do handoff
     const conteudo = dados.toString('latin1');
     if (!/\bBT\b/.test(conteudo)) continue;
