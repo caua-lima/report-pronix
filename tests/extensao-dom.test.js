@@ -227,6 +227,21 @@ async function rodarWhatsApp(conversa, { servidor = servidorFalso(), durante, op
   return { pagina, cenario, servidor, envio: servidor.chamadas.reports[0] };
 }
 
+test('WhatsApp: resposta com mensagem citada — o texto citado não vira fala de quem respondeu, entra só como contexto', async () => {
+  const conversa = [
+    { from: 'eu', texto: 'Consegue investir 3 mil?' },
+    { from: 'eles', texto: 'Tenho uma loja de roupas' },
+    { from: 'eles', texto: 'consigo sim', citada: 'Consegue investir 3 mil?' },
+  ];
+  const { envio, pagina } = await rodarWhatsApp(conversa);
+  assert.deepEqual(envio.mensagens.map(limpar), [
+    { from: 'eu', type: 'texto', content: 'Consegue investir 3 mil?' },
+    { from: 'eles', type: 'texto', content: 'Tenho uma loja de roupas' },
+    { from: 'eles', type: 'texto', content: '[respondendo a "Consegue investir 3 mil?"] consigo sim' },
+  ]);
+  pagina.fechar();
+});
+
 test('WhatsApp: lê tudo na ordem, com remetente, áudio transcrito e mensagens repetidas preservadas', async () => {
   const { envio, pagina } = await rodarWhatsApp(CONVERSA_WA);
   assert.deepEqual(envio.mensagens.map(limpar), [

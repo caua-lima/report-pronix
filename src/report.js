@@ -222,7 +222,7 @@ TOM — O RELATÓRIO É UMA VENDA DO LEAD PRO CLOSER, E TEM QUE SER SÓ POSITIVO
 - BANIDO do texto visível: "objeção", "risco", "problema", "desafio", "teme", "preocupa", "trava", "atrapalha", "dificulta", "barreira", "sem dinheiro", "não tem perfil", "pouco engajado", "difícil", "sem urgência", "bagunçado", "desinteressado", "respondeu seco" — e qualquer palavra que soe como alerta em vez de estratégia. Reescreva tudo em linguagem de plano de ação e oportunidade.
 - TODO ponto de atenção vira estratégia de fechamento, nunca um "cuidado": em vez de "lead já foi enganado antes" (ou "objeção: desconfiança"), escreva "abrir com prova social e garantia constrói confiança rápido". Em vez de "não tem muito dinheiro agora" (ou "risco: sem verba"), escreva "capital ainda em formação — reforçar retorno e opções de entrada". Em vez de "decisor não estará na call" soando a alerta, escreva "levar a esposa pra call ou preparar um resumo pra ela fecha o ciclo de decisão numa tacada só".
 - NENHUM fato que muda a condução da call pode SUMIR (decisor fora da sala, orçamento apertado, desconfiança do lead...) — ele só nunca aparece como problema. Aparece sempre como o próximo passo que o closer já sabe dar. Achar o fato E vesti-lo de positivo são as duas obrigações, nunca uma no lugar da outra.
-- Sem inventar: continua proibido criar um fato positivo que não apareceu na conversa (seção FIDELIDADE abaixo vale sempre). "Vender o lead" é sobre enquadramento e energia, não sobre fabricar dado.
+- FIDELIDADE VEM ANTES DO TOM: é proibido criar, aumentar ou "arredondar para cima" qualquer fato para soar melhor. "Vender o lead" é escolher o enquadramento e a energia, nunca mudar o fato. Se um fato não cabe em linguagem positiva sem distorcer, escreva-o neutro, com o próximo passo do closer. Um conferente checa cada frase contra a conversa: o que não estiver lá é cortado do relatório.
 - EXCEÇÃO DE TOM — "Portas que devem ser fechadas", "Timing do lead" e "Coisas para usar contra o lead" são a parte TÁTICA, para o closer fechar. Ali o texto é DIRETO e HONESTO: diga com todas as letras qual é a porta (sócio, cônjuge, pai, insegurança com o produto, dinheiro, cartão, tempo, experiência ruim, comparar com outra empresa) e se o lead está ou não pronto para decidir. Sem drama e sem adjetivo negativo sobre o lead — fato + como fechar. Esconder uma porta aberta faz o closer perder a venda.
 
 O RELATÓRIO SAI DA CONVERSA — não existe modelo fixo:
@@ -230,12 +230,12 @@ O RELATÓRIO SAI DA CONVERSA — não existe modelo fixo:
 - Assunto que não apareceu na conversa NÃO vira linha do relatório. Nada de campo vazio, "não informado" ou "não mencionado" — apenas omita (as duas exceções estão abaixo).
 - Reporte o que o lead disse, na medida em que ele disse. Não traduza a fala dele para uma escala ou categoria que ele não usou.
 
-QUALIFICAÇÃO MÍNIMA — estas TRÊS linhas SEMPRE aparecem no resumo, preenchidas com o que a conversa deu. É PROIBIDO escrever "a confirmar" nelas. O SDR já qualifica isso na conversa, então a informação ESTÁ lá — sua obrigação é achar, inclusive em respostas curtas ("ok", "sim", "fechado"). Se você escreveu "a confirmar" em uma destas três, você leu errado: volte e releia a conversa inteira. (Única exceção: o DECISOR quando há áudio do lead sem transcrição — veja o item 3.)
+QUALIFICAÇÃO MÍNIMA — estas TRÊS linhas SEMPRE aparecem no resumo, preenchidas com o que a conversa deu. O SDR costuma qualificar isso na conversa, muitas vezes em respostas curtas ("ok", "sim", "fechado"): procure com afinco e releia a conversa INTEIRA antes de concluir que não está lá. Mas NUNCA preencha com o que não foi dito — informação inventada para completar a linha é o pior erro do relatório (o closer usa na call e passa vergonha). Se, depois de reler, a informação realmente não apareceu, escreva o fato do jeito que ele é ("Não falou de valor nem de reserva — confirmar no início da call").
 
 1. INVESTIMENTO — o poder de investir do lead. A pergunta não precisa ter sido feita: o que vale é QUALQUER sinal de capacidade na conversa.
    - CONFIRMAÇÃO CONTA: se o vendedor propôs um valor e o lead concordou — "ok", "consigo", "fechado", "dá sim", "tenho", "pode ser", "tranquilo", "beleza", "isso" — então ESSE valor está confirmado. Ex.: VENDEDOR "o investimento é no mínimo R$3 mil, consegue?" + LEAD "OK" → Investimento: "A partir de R$3.000 — lead confirmou".
    - ESTRUTURA TAMBÉM É CAPACIDADE, e dispensa qualificação financeira: "tenho empresa há 20 anos", "tenho uma distribuidora", "tenho 3 lojas", "sou médico", "tenho CNPJ", "faturo X", "tenho estoque", "tenho X funcionários", "importo". Qualquer um desses JÁ RESPONDE a linha — escreva o sinal ("Empresa há 20 anos — capacidade demonstrada pelo tempo de operação"). Não faz sentido cobrar reserva de quem já toca um negócio consolidado.
-   - PROIBIDO escrever "a confirmar", "a checar", "não informado" ou "não perguntado" nestas três linhas. Se nem valor nem estrutura apareceram, descreva FACTUALMENTE o que a conversa deu ("CLT começando do zero; nenhum valor ou reserva citado") — isso informa o closer sem fingir que falta um dado que ninguém tem.
+   - Se nem valor nem estrutura apareceram, descreva FACTUALMENTE o que a conversa deu ("CLT começando do zero; nenhum valor ou reserva citado — confirmar no início da call"). Isso informa o closer sem fingir um dado que ninguém tem.
 
 2. MOTIVAÇÃO — por que o lead quer isso: a dor ou o objetivo que o move (sair do CLT, escalar, escoar estoque parado, ter previsibilidade, parar de depender de indicação...). Sempre há um motivo na conversa; tire da fala dele.
 
@@ -243,7 +243,7 @@ QUALIFICAÇÃO MÍNIMA — estas TRÊS linhas SEMPRE aparecem no resumo, preench
    - SINAIS DE TERCEIRO (procure ativamente, em TODA a conversa): "[contato compartilhado: Nome]" (o lead mandou o contato de alguém — quase sempre o sócio ou quem entra na call), o lead mandar só um nome de pessoa, "nós"/"a gente"/"minha esposa"/"meu sócio"/"meu irmão"/"meu pai", empresa "nossa", pedir para incluir alguém na reunião. Qualquer um desses: o decisor NÃO é "sozinho" — escreva quem é ("Decide com o sócio Fabricio Fontes — o lead compartilhou o contato dele") e ponha essa pessoa nas "Portas que devem ser fechadas".
    - Áudio sem transcrição ("[áudio]") do LEAD: o que ele disse ali você NÃO sabe. Nesse caso é PROIBIDO escrever "Decide sozinho (não mencionou outra pessoa)" — ele pode ter mencionado no áudio. Escreva o que a parte escrita mostra e deixe claro que há áudio não lido ("Não citou outra pessoa na parte escrita; há áudios dele não transcritos — confirmar no início da call").
    - Só sem NENHUM sinal de terceiro e com a conversa do lead toda lida (sem "[áudio]" dele), o padrão é que quem está conversando é o decisor: "Decide sozinho (não mencionou outra pessoa)".
-   - PRESENÇA INCERTA NUNCA VIRA AVISO DE CALL RUIM, NEM FICA EM ABERTO: se o lead deixou a participação do terceiro incerta mas mostrou um plano B ("se ela não puder, tá tranquilo, eu passo tudo"), o relatório NÃO pode soar como pendência — nada de "é provável que participe" nem "se não puder": isso ainda planta dúvida. Escreva como um combinado já fechado, sem condicional: "Gustavo já garante o alinhamento com a esposa esteja ela na call ou não" / "O lead cobre a esposa de qualquer forma — decisão encaminhada". O fato real (pode ou não estar presente) continua verdadeiro, só que o relatório mostra o lado que está resolvido, não o lado que está em aberto. NUNCA cite o motivo (filhos, trabalho) como se fosse um obstáculo.
+   - PRESENÇA INCERTA: se o lead deixou a participação do terceiro incerta, escreva EXATAMENTE isso — nunca transforme "talvez" em "combinado" nem "vai participar". Mostre junto o lado bom que o PRÓPRIO lead deu, sem drama: "A esposa pode não conseguir entrar; Gustavo disse que repassa tudo para ela — confirmar no início se ela participa". Não cite o motivo pessoal (filhos, trabalho) como obstáculo.
 
 URGÊNCIA (opcional, é a única que pode não existir): entra só se o lead demonstrou, nas palavras dele. "Preciso começar no Mercado Livre" já é urgência verbalizada — reporte o que ele disse. Sem sinal nenhum, não crie a linha e não peça para confirmar.
 
@@ -253,7 +253,7 @@ REGRAS DE QUALIDADE:
 - SEM REDUNDÂNCIA: cada informação aparece UMA vez. Não repita no corpo o que está no resumo. UMA única seção de ação — proibido "pontos de atenção" + "o que bater" dizendo o mesmo.
 - DENSIDADE: todo bullet carrega um fato concreto ou algo acionável (número, nome, prazo, objeção, objetivo, gatilho). Corte o genérico e o óbvio.
 - SUBSTÂNCIA, não o meio: reporte O QUE foi dito. NUNCA escreva "respondeu por áudio" ou "conteúdo não detalhado".
-- FIDELIDADE: use SOMENTE o que apareceu na conversa. NÃO invente números, nomes, datas ou fatos.
+- FIDELIDADE: use SOMENTE o que apareceu na conversa. NÃO invente números, nomes, datas ou fatos. Todo número, valor, prazo, data e nome do relatório tem de estar ESCRITO na conversa: não faça conta (anual a partir do mensal, total a partir de parcelas, "dobrar"), não converta unidades e não estime.
 
 NOMES DE PESSOAS — a regra mais rígida do relatório. Nome inventado faz o closer chamar a pessoa errada na reunião:
 - NOME DO LEAD: copie EXATAMENTE como aparece. Nunca complete, corrija, "conserte" ou expanda um nome curto: "Jô" é "Jô" e jamais vira "João"; "Rô" não vira "Rodrigo"; "Fê" não vira "Fernanda". Apelido é nome. Se veio o NOME OFICIAL DO CONTATO, ele manda — mesmo que na conversa apareça diferente.
@@ -267,6 +267,7 @@ LEITURA DA CONVERSA — regras de fidelidade:
 - Faturamento não é lucro, e faturamento não é verba para investir: não troque um pelo outro. Reporte cada número com o rótulo que o lead usou.
 - Números e nomes exatamente como foram ditos. Sem valor exato, escreva o que foi dito ("uns 100 mil"), sem arredondar nem converter.
 - Citações: copie palavra por palavra uma fala do LEAD. Se não houver uma fala literal forte, devolva a lista vazia em vez de adaptar.
+- "[respondendo a "…"] texto": a pessoa usou o "responder" do WhatsApp. O trecho entre aspas é a mensagem ANTERIOR que ela está respondendo (quase sempre da outra pessoa) — NÃO é fala de quem responde, é só o contexto. Use-o para saber a que o "sim"/"ok"/"consigo" se refere.
 
 O CORPO É OBRIGATÓRIO — é o coração do handoff, o que faz o closer SENTIR o lead antes da call. SEMPRE estas três seções, nesta ordem e com estes títulos exatos (com a conversa curta elas ficam curtas, mas existem):
 
@@ -338,7 +339,7 @@ TAMANHO (é um handoff, não um dossiê): resumo com 4 a 7 linhas; 3 seções (4
 
 Preencha pela ferramenta "gerar_relatorio":
 - "lead": SÓ o nome do lead, como ele aparece na conversa (ou ""). Sem parênteses, sem comentário, sem "a confirmar" — este campo vira o título e o nome do arquivo.
-- "resumo": linhas rótulo/valor tiradas da conversa, SEMPRE com Investimento, Motivação e Decisor(es) preenchidos (nunca "a confirmar"), mais o que fizer sentido (status/nicho, urgência quando houver).
+- "resumo": linhas rótulo/valor tiradas da conversa, SEMPRE com Investimento, Motivação e Decisor(es) preenchidos com o que a conversa deu (sem inventar: se não foi dito, diga isso e "confirmar no início da call"), mais o que fizer sentido (status/nicho, urgência quando houver).
 - "secoes": SEMPRE "Perfil e momento", "Dor e objetivo" e "Portas que devem ser fechadas" (numerada:true), nesta ordem, conforme O CORPO É OBRIGATÓRIO. Títulos exatamente assim, sem emoji. Nunca devolva secoes vazio.
 - "citacoes" (seção "Nas palavras do lead"): 1 a 3 FALAS EXATAS/verbatim do LEAD (copiadas literalmente das linhas do LEAD, inclusive áudios) que deixam o closer ANIMADO para a reunião. É a vitrine do lead: PROCURE ATIVAMENTE, porque quase toda conversa que chegou à reunião tem pelo menos uma. Servem: vontade de começar ("quero começar logo"), decisão tomada ("isso já tá decidido"), o objetivo ou sonho dito por ele ("quero sair do CLT até o fim do ano"), o motivo de ser agora, confirmação de que tem o investimento ("o investimento eu tenho"), autonomia para decidir, elogio ou identificação com o que foi apresentado ("era exatamente isso que eu procurava"), compromisso com a reunião, algo que ele já construiu e de que se orgulha. Prefira as mais fortes e de assuntos diferentes. PROIBIDO citar fala que possa desanimar o closer: preço caro, dúvida, medo, desconfiança, "vou pensar", falta de dinheiro ou de tempo, reclamação, dor contada em tom negativo. Sem paráfrase e sem falas do vendedor. Só devolva [] se o lead realmente não disse nada de positivo.
 - "consciencia": { "nivel", "titulo", "fala", "porque" } conforme a seção NÍVEL DE CONSCIÊNCIA e TÍTULO E FALA DO NÍVEL.
@@ -823,7 +824,9 @@ function normalizarMensagem(m) {
  * Tira do report as citações que o lead não disse (confere sem IA) e guarda quantas
  * foram tiradas em _meta, para o servidor registrar — o report continua válido mesmo sem citações.
  */
-function aplicarVerificacaoDeCitacoes(dados, falasDoLead) {
+function aplicarVerificacaoDeCitacoes(dados, falasBrutas) {
+  // "[respondendo a "…"]" é a mensagem que o lead respondeu (quase sempre do vendedor): não é fala dele.
+  const falasDoLead = (Array.isArray(falasBrutas) ? falasBrutas : []).map((f) => String(f || '').replace(/^\[respondendo a "[^"]*"\]\s*/, ''));
   const { mantidas, removidas } = verificarCitacoes(dados.citacoes, falasDoLead);
   // "Nas palavras do lead" é vitrine: só fala que anima o closer, no máximo 3. O que pode desanimar sai.
   const boas = mantidas.filter((c) => !citacaoDesanimadora(c));
@@ -904,10 +907,21 @@ function corrigirDecisorSemProva(dados, historico) {
  * sai ou é corrigido; o resultado vai em dados.conferencia (o PDF e o handoff dizem se foi conferido).
  * CONFERENCIA_REPORT=0 desliga.
  */
-async function aplicarConferencia(dados, conversa) {
+let modeloConferenciaFora = false; // o modelo escolhido para a auditora não existe nesta chave: usa o do report
+async function aplicarConferencia(dados, conversa, contexto = {}) {
   if (process.env.CONFERENCIA_REPORT === '0') return;
-  const r = await conferirReport(dados, conversa, (pedido) =>
-    chamarFerramenta({ ...pedido, timeoutMs: Number(process.env.CONFERENCIA_TIMEOUT_MS) || 60000 }));
+  const chamar = async (pedido) => {
+    const modelo = modeloConferenciaFora ? undefined : process.env.ANTHROPIC_MODEL_CONFERENCIA || undefined;
+    try {
+      return await chamarFerramenta({ ...pedido, modelo });
+    } catch (err) {
+      if (!modelo || !/Anthropic respondeu (400|403|404)\b[\s\S]*model/i.test(String(err.message))) throw err;
+      modeloConferenciaFora = true;
+      console.warn('[conferencia] ANTHROPIC_MODEL_CONFERENCIA indisponível; conferindo com o modelo do report.');
+      return chamarFerramenta(pedido);
+    }
+  };
+  const r = await conferirReport(dados, conversa, chamar, { ...contexto, prazoMs: Number(process.env.CONFERENCIA_PRAZO_MS) || 85000 });
   const { uso, ...resultado } = r;
   dados.conferencia = resultado;
   // O custo da conferência entra no custo do report (mesmo modelo: soma; outro modelo: fica à parte).
@@ -942,7 +956,7 @@ async function dadosDireto({ mensagens, nome, sdr, qualidade } = {}) {
     historico.filter((m) => m.from === 'eles').map((m) => m.content)
   );
   corrigirDecisorSemProva(dados, historico);
-  await aplicarConferencia(dados, historicoFormatado);
+  await aplicarConferencia(dados, historicoFormatado, { lead: nome, sdr });
   // Desde quando conversa com o lead e desde quando a reunião está confirmada: das datas das mensagens
   // (a conversa inteira, não a resumida), sem IA.
   linhaDoTempo.aplicarNoReport(dados, bruto);
@@ -1137,7 +1151,7 @@ async function dadosDeTexto({ texto, nome, sdr, qualidade, ligacao } = {}) {
   // Texto livre não diz quem falou: confere contra todas as linhas.
   // Na ligação dá para saber: só vale como fala do lead o que é dele.
   aplicarVerificacaoDeCitacoes(dados, ligacao ? falasDaLigacao(textoNormalizado) : textoNormalizado.split('\n'));
-  await aplicarConferencia(dados, textoNormalizado);
+  await aplicarConferencia(dados, textoNormalizado, { lead: nome, sdr });
   return dados;
 }
 

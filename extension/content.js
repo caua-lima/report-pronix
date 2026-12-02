@@ -639,9 +639,27 @@
 
   // Texto de mensagens normais. textContent (não innerText) para pegar também
   // texto que o WhatsApp deixa oculto/colapsado no DOM.
+  // A mensagem citada (o "responder" do WhatsApp) não é fala de quem respondeu: o texto dela fica fora da fala e entra
+  // só como contexto ("[respondendo a "…"]") — senão a pergunta do vendedor citada pelo lead vira fala do lead, e um
+  // "sim" respondendo a uma mensagem antiga fica sem saber ao que disse sim.
+  const SEL_CITADA = '[data-testid="quoted-message"], [aria-label*="mensagem citada" i], [aria-label*="quoted message" i], .quoted-mention';
+  function blocoCitado(el) {
+    const b = el.querySelector && el.querySelector(SEL_CITADA);
+    if (!b) return null;
+    // .quoted-mention é só o texto: o bloco é o botão que o contém (tem também o nome de quem escreveu).
+    return (b.classList && b.classList.contains('quoted-mention') && b.closest('[role="button"]')) || b;
+  }
+  function textoCitado(el) {
+    const b = blocoCitado(el);
+    if (!b) return '';
+    const t = ((b.querySelector('.quoted-mention') || b).textContent || '').replace(/\s+/g, ' ').trim();
+    return t.length > 160 ? t.slice(0, 157) + '…' : t;
+  }
   function extrairTexto(el) {
     let texto = '';
+    const citado = blocoCitado(el);
     el.querySelectorAll('span.selectable-text').forEach((s) => {
+      if (citado && citado.contains(s)) return;
       const t = (s.textContent || '').trim();
       if (t) texto += (texto ? ' ' : '') + t;
     });
@@ -734,7 +752,9 @@
       if (contato) return { from: fromMe ? 'eu' : 'eles', type: 'texto', content: `[contato compartilhado: ${contato}]`, timestamp, ts };
       return null; // imagem/figurinha/sistema sem texto: ignora
     }
-    return { from: fromMe ? 'eu' : 'eles', type: 'texto', content: texto, timestamp, ts };
+    const citou = textoCitado(el);
+    const conteudo = citou && citou !== texto ? `[respondendo a "${citou.replace(/"/g, "'")}"] ${texto}` : texto;
+    return { from: fromMe ? 'eu' : 'eles', type: 'texto', content: conteudo, timestamp, ts };
   }
 
   /** Nome do contato de um cartão de contato compartilhado (vCard), ou '' se a bolha não é um. */

@@ -598,15 +598,28 @@ vendo o aviso, não consulta o RD nem desenha nada. Sem o Report PRONIX, o Close
 ### Conferência do report contra a conversa
 
 Todo report (WhatsApp Web, painel, celular, ligação) passa por uma **segunda leitura** antes de virar PDF e handoff
-(`src/conferencia.js`). Cada afirmação — linhas do resumo, bullets das seções, dores, desenrolar, sinais de compra e
-timing — é julgada por uma IA auditora contra a conversa: **confere**, **corrigir** (com o texto certo) ou **sem prova**.
-Depois, sem IA, o código confere o que é exato: a prova citada tem de existir na conversa e **todo número** do texto
-final tem de ter sido dito (R$3.000 = 3 mil = três mil = 3k; número calculado que ninguém disse sai). O que não passa
-é corrigido ou retirado; investimento, motivação e decisor sem prova viram "confirmar no início da call". O rodapé do
-PDF e o fim do handoff dizem **"Conferido com a conversa"** (com quantas foram corrigidas/retiradas) ou, se a auditoria
-falhou, **"NÃO conferido: revise"**. `CONFERENCIA_REPORT=0` desliga; `ANTHROPIC_MODEL_CONFERENCIA` troca o modelo da
-auditora (padrão: o mesmo do report); `CONFERENCIA_TIMEOUT_MS` (padrão 60000). O custo entra no custo do report.
+(`src/conferencia.js`). Cada afirmação — linhas do resumo, bullets das seções, dores, desenrolar, sinais de compra,
+timing, "como usar a fala", abertura e frase de impacto — é julgada por uma IA auditora contra a conversa: **confere**,
+**corrigir** (com o texto certo) ou **sem prova**, sempre com a **prova** (trecho literal da conversa).
+
+Depois, sem IA, travas que não erram:
+- a prova tem de existir na conversa (mesma regra das citações — e tirar ou pôr um "não" reprova);
+- **todo número** do texto final tem de estar **na prova** (R$3.000 = 3 mil = três mil = 3k). Não basta aparecer em
+  outro ponto da conversa; número calculado que ninguém disse (anual a partir do mensal) sai;
+- nome dado a um terceiro ("o sócio Rogério") tem de estar na conversa.
+
+O que não fecha volta **uma vez** para a auditora com o motivo; se ainda não fechar, sai do report. Investimento,
+motivação e decisor sem prova viram "Não ficou claro na conversa — confirmar no início da call". O rodapé do PDF e o
+fim do handoff dizem **"Conferido com a conversa"** (com quantas foram corrigidas/retiradas) ou, se a auditoria não
+aconteceu, **"NÃO conferido: revise"** (aí só as travas sem IA rodaram).
+
+Na captura: mensagem respondida com o "responder" do WhatsApp chega como `[respondendo a "…"] texto` — o texto citado
+não vira fala de quem respondeu. Áudios da conversa são transcritos com o `whisper-large-v3` (erra menos número falado).
 A conversa só é resumida acima de 60 mil caracteres (`MAX_CONVERSATION_CHARS`).
+
+`CONFERENCIA_REPORT=0` desliga; `ANTHROPIC_MODEL_CONFERENCIA` troca o modelo da auditora (padrão: o do report; se o
+escolhido não existir na chave, volta para o do report); `CONFERENCIA_PRAZO_MS` (padrão 85000) é o tempo total da
+conferência. O custo das rodadas entra no custo do report.
 
 ### Handoff pelo celular (`/celular`)
 

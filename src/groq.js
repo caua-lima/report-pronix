@@ -93,7 +93,8 @@ async function pedirTranscricao(buffer, filename, { segmentos = false, modelo, t
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('GROQ_API_KEY não configurada.');
   // Ligação gravada: o modelo completo (mais preciso que o turbo, usado nos áudios curtos da conversa).
-  const model = modelo || process.env.GROQ_MODEL || 'whisper-large-v3-turbo';
+  // Áudio da conversa vira fato no handoff (valor, prazo, nome): o modelo completo erra menos número falado que o turbo.
+  const model = modelo || process.env.GROQ_MODEL || 'whisper-large-v3';
 
   const form = new FormData();
   form.append('file', new Blob([buffer]), filename);

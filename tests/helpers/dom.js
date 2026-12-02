@@ -285,6 +285,8 @@ function montarWhatsApp(pagina, mensagens, { contato = 'Contato Teste', jid = '5
       }
       return (
         `<div class="message-${dir}" data-id="${dataId}"><div class="copyable-text" data-pre-plain-text="[${hora}] ${m.from === 'eu' ? 'Você' : contato}: ">` +
+        // citada = a pessoa usou o "responder": o bloco da mensagem citada vem antes do texto (e também é selecionável).
+        (m.citada ? `<div role="button" aria-label="Mensagem citada"><span>${m.from === 'eu' ? contato : 'Você'}</span><span class="quoted-mention selectable-text"></span></div>` : '') +
         `<span class="selectable-text"></span></div></div>`
       );
     })
@@ -302,8 +304,10 @@ function montarWhatsApp(pagina, mensagens, { contato = 'Contato Teste', jid = '5
     })
   );
   [...rolagem.querySelectorAll(semSinais ? '[data-row-i]' : '.message-in, .message-out')].forEach((el, i) => {
-    const t = el.querySelector('.selectable-text');
+    const t = el.querySelector('.selectable-text:not(.quoted-mention)');
     if (t) t.textContent = mensagens[i].texto;
+    const q = el.querySelector('.quoted-mention');
+    if (q) q.textContent = mensagens[i].citada;
   });
   if (semSinais) {
     // Painel da conversa com 800px; bolha minha encosta na direita, a do lead na esquerda.

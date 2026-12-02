@@ -39,6 +39,38 @@ function subsequenciaComum(a, b) {
   return anterior[b.length];
 }
 
+// Palavra que inverte o sentido: a citação aproximada não pode tirar nem pôr nenhuma ("não tenho dinheiro" virar
+// "tenho dinheiro" passa nos 80% de palavras — é exatamente o erro que não pode passar).
+const NEGACOES = new Set(['nao', 'nunca', 'nem', 'jamais', 'sem', 'ninguem', 'nada', 'nenhum', 'nenhuma', 'tampouco']);
+
+/** Pares [i, j] da maior subsequência comum entre a (citação) e b (fala). */
+function alinhar(a, b) {
+  const t = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) t[i][j] = a[i - 1] === b[j - 1] ? t[i - 1][j - 1] + 1 : Math.max(t[i - 1][j], t[i][j - 1]);
+  }
+  const pares = [];
+  for (let i = a.length, j = b.length; i > 0 && j > 0;) {
+    if (a[i - 1] === b[j - 1]) { pares.unshift([i - 1, j - 1]); i--; j--; } else if (t[i - 1][j] >= t[i][j - 1]) i--; else j--;
+  }
+  return pares;
+}
+
+/** A aproximação é um trecho compacto da fala e não tirou nem pôs negação. */
+function mesmaPolaridade(palavras, janela) {
+  const pares = alinhar(palavras, janela);
+  if (!pares.length) return false;
+  const usadosA = new Set(pares.map((p) => p[0]));
+  const usadosB = new Set(pares.map((p) => p[1]));
+  const ini = pares[0][1];
+  const fim = pares[pares.length - 1][1];
+  // Palavras catadas espalhadas pela fala (ou por duas falas) não são uma citação: o trecho tem de ser compacto.
+  if (fim - ini + 1 > Math.ceil(palavras.length * 1.5) + 2) return false;
+  if (palavras.some((w, i) => !usadosA.has(i) && NEGACOES.has(w))) return false;
+  for (let j = ini; j <= fim; j++) if (!usadosB.has(j) && NEGACOES.has(janela[j])) return false;
+  return true;
+}
+
 /**
  * @param {string[]} citacoes citações devolvidas pela IA
  * @param {string[]} falas    falas do lead (uma por mensagem; no modo manual, as linhas do texto)
@@ -72,7 +104,9 @@ function verificarCitacoes(citacoes, falas) {
       const melhor = janelas.reduce((m, j) => {
         const conjunto = new Set(j);
         if (!numeros.every((n) => conjunto.has(n))) return m; // número que a fala não tem: reprova
-        return Math.max(m, subsequenciaComum(palavras, j) / palavras.length);
+        const nota = subsequenciaComum(palavras, j) / palavras.length;
+        if (nota < LIMIAR_PALAVRAS || !mesmaPolaridade(palavras, j)) return m; // tirou ou pôs um "não": reprova
+        return Math.max(m, nota);
       }, 0);
       if (melhor >= LIMIAR_PALAVRAS) {
         mantidas.push(original);
