@@ -97,6 +97,7 @@ function textoDoHandoff(dados, { sdr = '', quando = '' } = {}) {
     linhas.push('', 'COISAS PARA USAR CONTRA O LEAD');
     alavancas.forEach((a) => linhas.push(`- "${a.fala}" — ${a.usar}`));
   }
+  if (d.audiosSemTranscricao > 0) linhas.push('', `ATENÇÃO: ${d.audiosSemTranscricao} áudio(s) do lead não foram transcritos — o que ele disse neles não está neste handoff. Confirmar na call.`);
   const c = d.conferencia;
   if (c && c.feita) linhas.push('', `Conferido com a conversa: ${c.checados} informações checadas${c.corrigidos ? `, ${c.corrigidos} corrigida(s)` : ''}${c.removidos ? `, ${c.removidos} sem prova retirada(s)` : ''}.`);
   else if (c) linhas.push('', 'ATENÇÃO: este handoff NÃO passou pela conferência automática — revise antes de usar.');

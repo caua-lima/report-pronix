@@ -4,6 +4,8 @@
 // print de conversa (modelo com visão). Os dois no mesmo plano gratuito — é por
 // isso que ler imagem não entra no custo por report; o que custa continua sendo
 // só a geração do relatório em si, na Anthropic.
+const { transcreverComInsistencia } = require('./audioConfiavel');
+
 const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
@@ -63,7 +65,8 @@ function limparSegmentos(segments) {
  * @returns {Promise<string|{texto: string, segmentos: Array<{inicio: number, fim: number, texto: string}>}>}
  */
 async function transcreverGroq(buffer, filename = 'audio.ogg', { segmentos = false } = {}) {
-  if (!segmentos) return pedirTranscricao(buffer, filename, {});
+  // Áudio da conversa: insiste nas falhas passageiras e tira o que o Whisper inventa em silêncio (src/audioConfiavel.js).
+  if (!segmentos) return transcreverComInsistencia((o) => pedirTranscricao(buffer, filename, o), { modelo: process.env.GROQ_MODEL || 'whisper-large-v3' });
   // Às vezes o serviço devolve um trecho sem nenhum acento, com os pedaços acentuados faltando ("voc", "cria" no
   // lugar de "você", "criação"). Detectado, pede de novo de outro jeito e fica a resposta menos estragada.
   const modelo = process.env.GROQ_MODEL_LIGACAO || 'whisper-large-v3';
@@ -89,7 +92,7 @@ function faltamAcentos(texto) {
   return t.split(/\s+/).length >= 8 && !/[áàâãéêíóôõúç.,!?]/i.test(t);
 }
 
-async function pedirTranscricao(buffer, filename, { segmentos = false, modelo, temperatura = 0 } = {}) {
+async function pedirTranscricao(buffer, filename, { segmentos = false, modelo, temperatura = 0, timeoutMs } = {}) {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('GROQ_API_KEY não configurada.');
   // Ligação gravada: o modelo completo (mais preciso que o turbo, usado nos áudios curtos da conversa).
@@ -108,7 +111,7 @@ async function pedirTranscricao(buffer, filename, { segmentos = false, modelo, t
     method: 'POST',
     headers: { Authorization: `Bearer ${key}` },
     body: form,
-    signal: AbortSignal.timeout(Number(process.env.GROQ_TIMEOUT_MS) || 50000),
+    signal: AbortSignal.timeout(timeoutMs || Number(process.env.GROQ_TIMEOUT_MS) || 50000),
   }).catch(erroDeRede('A transcrição demorou demais. Tente de novo.'));
 
   if (!r.ok) {

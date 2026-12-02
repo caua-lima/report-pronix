@@ -26,8 +26,9 @@ const MARGIN = 46;
 /** Selo do rodapé: o report passou (ou não) pela conferência contra a conversa (src/conferencia.js). */
 function seloConferencia(dados) {
   const c = dados && dados.conferencia;
-  if (!c) return '';
-  return c.feita ? 'Conferido com a conversa  ·  ' : 'NÃO conferido: revise  ·  ';
+  const audios = dados && dados.audiosSemTranscricao > 0 ? `${dados.audiosSemTranscricao} áudio(s) do lead sem transcrição  ·  ` : '';
+  if (!c) return audios;
+  return (c.feita ? 'Conferido com a conversa  ·  ' : 'NÃO conferido: revise  ·  ') + audios;
 }
 
 function desenharMarca(doc, x, y, tam) {

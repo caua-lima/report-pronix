@@ -128,6 +128,17 @@ test('conferência: "não citou ninguém" confere como ausência — e ausência
   assert.equal(dados.resumo[1].valor, SEM_PROVA_OBRIGATORIA);
 });
 
+test('conferência: com áudio do lead sem transcrição, "não citou ninguém" não passa — e o handoff avisa', async () => {
+  const conversa = '[10:00] VENDEDOR: Quem decide com você?\n[10:01] LEAD (áudio transcrito): [áudio]';
+  const dados = { resumo: [{ rotulo: 'Decisor(es)', valor: 'Decide sozinho (não mencionou outra pessoa)' }], secoes: [], audiosSemTranscricao: 1 };
+  const { chamar, pedidos } = auditora([[{ id: 'r0', veredito: 'confere', ausencia: true, prova: [] }], [{ id: 'r0', veredito: 'confere', ausencia: true, prova: [] }]]);
+  await conferirReport(dados, conversa, chamar, { audiosLeadSemTexto: 1 });
+  assert.match(pedidos[0].userPrompt, /ATENÇÃO: 1 áudio\(s\) do LEAD sem transcrição/);
+  assert.equal(dados.resumo[0].valor, SEM_PROVA_OBRIGATORIA);
+  const { textoDoHandoff } = require('../src/fluxoReuniao');
+  assert.match(textoDoHandoff(dados), /ATENÇÃO: 1 áudio\(s\) do lead não foram transcritos/);
+});
+
 test('conferência: a auditoria falhou — ficam só as travas sem IA e o report sai marcado como NÃO conferido', async () => {
   const dados = reportBase();
   const r = await conferirReport(dados, CONVERSA, auditora([new Error('A IA demorou demais')]).chamar);

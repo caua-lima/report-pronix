@@ -199,7 +199,11 @@ const TOOL_CONFERENCIA = {
 const conversaSegura = (c) => String(c).replace(/<\s*\/?\s*conversa\s*>/gi, '[conversa]');
 
 function montarPedido({ conversa, itens, contexto, avisos }) {
-  const cab = [contexto.lead && `Nome do lead (contato do WhatsApp): ${contexto.lead}`, contexto.sdr && `Nome do vendedor: ${contexto.sdr}`].filter(Boolean).join('\n');
+  const cab = [
+    contexto.lead && `Nome do lead (contato do WhatsApp): ${contexto.lead}`,
+    contexto.sdr && `Nome do vendedor: ${contexto.sdr}`,
+    contexto.audiosLeadSemTexto > 0 && `ATENÇÃO: ${contexto.audiosLeadSemTexto} áudio(s) do LEAD sem transcrição ("[áudio]"). O que ele disse neles é DESCONHECIDO: afirmação de ausência ("não citou", "decide sozinho", "não falou de valor") NÃO confere — é "corrigir" (dizendo que há áudio não transcrito) ou "sem_prova".`,
+  ].filter(Boolean).join('\n');
   const linhas = itens.map((a) => {
     const aviso = avisos.get(a.id);
     return `[${a.id}] (${a.onde}) ${a.textoAtual || a.texto}${aviso ? `\n   ⚠ ${aviso}` : ''}`;
@@ -255,6 +259,7 @@ async function conferirReport(dados, conversa, chamar, contexto = {}) {
     if (nomes.length) return `o nome ${nomes.join(', ')} não aparece na conversa`;
     if (v.ausencia === true) {
       if (!NEGACAO.test(texto)) return 'marcada como ausência, mas a afirmação não diz que algo NÃO foi dito';
+      if (contexto.audiosLeadSemTexto > 0) return `há ${contexto.audiosLeadSemTexto} áudio(s) do lead sem transcrição: não dá para afirmar que ele NÃO disse isso`;
       const num = numerosSemFonte(texto, numerosDaConversa);
       return num.length ? `os números ${num.join(', ')} não aparecem na conversa` : '';
     }

@@ -265,6 +265,9 @@
     //       a repescagem aumenta isso para os áudios que demoram a carregar.
     let descartados = 0;
     for (let i = 0; i < iteracoes; i++) {
+      // A conversa dos arquivos é a da rodada: atualiza antes de conferir (o relógio de 300 ms pode não ter passado
+      // desde que o nome mudou no topo — e aí os áudios DESTA conversa eram recusados como sendo da anterior).
+      acompanharRodada();
       const a = el.querySelector('audio');
       if (a && (a.currentSrc || a.src || '').startsWith('blob:')) {
         silenciar(a);
@@ -442,10 +445,28 @@
   // Descobre se a mensagem foi enviada por mim (várias pistas).
   // Decide se a mensagem é MINHA (vendedor) ou do LEAD. Precisa funcionar em áudio,
   // que não tem texto nem data-pre-plain-text — por isso não basta o sinal textual.
+  /**
+   * A linha de UMA mensagem (onde ficam o data-id, o tique e a meta da bolha). Um contêiner com várias mensagens
+   * (o WhatsApp já pôs data-id num bloco acima de todas) NÃO serve: dentro dele sempre há uma ".message-out" ou um
+   * tique — e aí TODA mensagem, inclusive as do lead, virava minha. Nesse caso fica a própria bolha.
+   */
+  function linhaDaMensagem(el) {
+    const umaSo = (c) =>
+      c &&
+      c.querySelectorAll('.message-in, .message-out').length <= 1 &&
+      c.querySelectorAll('[data-pre-plain-text]').length <= 1 &&
+      !c.querySelector('[role="row"]');
+    const cands = el.closest ? [el.closest('[role="row"]'), el.closest('[data-id]')] : [];
+    return cands.find(umaSo) || el;
+  }
+
   function ehDeMim(el) {
-    // Sobe até a linha inteira: o elemento de áudio às vezes é estreito e não contém
+    // A classe da própria bolha é o sinal mais local que existe: vale antes de qualquer coisa do contêiner.
+    const bolha = el.closest && el.closest('.message-in, .message-out');
+    if (bolha) return bolha.classList.contains('message-out');
+    // Sobe até a linha da mensagem: o elemento de áudio às vezes é estreito e não contém
     // os sinais (data-id da mensagem, tique de status) que ficam na meta da bolha.
-    const row = (el.closest && (el.closest('[role="row"]') || el.closest('[data-id]'))) || el;
+    const row = linhaDaMensagem(el);
 
     // 1) data-id da mensagem: "true_" = eu, "false_" = lead. É o sinal canônico do
     //    WhatsApp e vale para áudio. Prefere o data-id da própria linha (não de uma
@@ -458,6 +479,16 @@
     // 2) Classes explícitas (quando esta versão do WhatsApp as usa).
     if (row.classList && (row.classList.contains('message-out') || row.querySelector('.message-out'))) return true;
     if (row.classList && (row.classList.contains('message-in') || row.querySelector('.message-in'))) return false;
+
+    // 2b) data-pre-plain-text com o NOME DO CONTATO aberto ("[hora] Fulano: "): o WhatsApp escreve ali quem mandou —
+    //     se é o nome do lead, é do lead, seja qual for a posição ou o ícone da bolha.
+    {
+      const pre0 = row.querySelector && row.querySelector('[data-pre-plain-text]');
+      const quem = pre0 && ((pre0.getAttribute('data-pre-plain-text') || '').match(/\]\s*(.+?):\s*$/) || [])[1];
+      const contato = quem ? String(nomeDoContato() || '') : '';
+      const n = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]+/g, '');
+      if (quem && contato && n(quem) && n(quem) === n(contato)) return false;
+    }
 
     // 3) Tique de status (enviado/entregue/lido/enviando): SÓ mensagem MINHA tem confirmação.
     //    O lead nunca tem tique — então achar um aqui garante que é minha. Funciona em
@@ -846,6 +877,7 @@
     }
     if (!alvoJid && !alvoNome) throw new Error('Não consegui ler o nome do contato no topo da conversa. Espere a conversa carregar e tente de novo.');
     // Clique em OUTRA conversa da lista durante a leitura (mesmo que o nome pareça igual): para na hora.
+    acompanharRodada(); // a rodada já com o nome desta conversa (não espera o relógio de 300 ms)
     const rodadaDaLeitura = rodada;
     let divergenciasDeNome = 0;
     conversaDaLeitura = alvoNome;
@@ -981,6 +1013,15 @@
         while (fila.length) await transcreverUm(fila.shift());
       };
       await Promise.all(Array.from({ length: Math.min(4, fila.length) }, trabalhador));
+      // O arquivo foi capturado mas a transcrição não veio (serviço ocupado, rede): mais uma volta, um de cada vez,
+      // antes de mostrar a lista do que faltou.
+      const falharam = pendentes.filter(([, reg]) => String(reg.content || '').startsWith('[áudio'));
+      if (falharam.length) {
+        logA(`${falharam.length} transcrição(ões) não vieram: tentando de novo`);
+        await sleep(2000);
+        feitos = pendentes.length - falharam.length;
+        for (const p of falharam) await transcreverUm(p);
+      }
     }
 
     const ordenados = [...mapa].sort((a, b) => a[1]._ord - b[1]._ord);
@@ -1401,6 +1442,24 @@
         restaurarAudios();
         mostrarBadge({ texto: '<b>Match com ' + escHtml(closerDaAnalise.apelido || closerDaAnalise.nome || 'o closer') + '</b>', cor: '#ffc233' });
         anexarAfinidade(closerDaAnalise, null, mensagens, nome);
+        jobEmAndamento = false;
+        return;
+      }
+
+      // Quem mandou cada mensagem não foi reconhecido (o WhatsApp mudou a marcação, a página não carregou direito):
+      // o report sairia com as falas trocadas — o vendedor virando o lead. Não gera.
+      if (stats.total >= 4 && (stats.doVendedor === 0 || stats.doLead === 0)) {
+        capturaAtiva = false;
+        restaurarAudios();
+        mostrarBadge({
+          texto:
+            '<b>Não gerei o report.</b> ' +
+            (stats.doVendedor === 0
+              ? `Das ${stats.total} mensagens, nenhuma foi reconhecida como sua — as falas sairiam trocadas.`
+              : `Das ${stats.total} mensagens, nenhuma foi reconhecida como do lead.`) +
+            ' Recarregue o WhatsApp Web (F5), abra a conversa e tente de novo. Se continuar, copie o console (F12) e mande para o admin.',
+          cor: '#ff6f5c',
+        });
         jobEmAndamento = false;
         return;
       }

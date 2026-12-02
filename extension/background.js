@@ -112,7 +112,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const r = await chamar('/api/transcrever', {
         audioBase64: msg.base64,
         nome: 'audio.ogg',
-      }, { timeoutMs: 60000 });
+      }, { timeoutMs: 100000 }); // o servidor insiste até 3 vezes nas falhas passageiras
       if (!r.ok) return sendResponse({ ok: false, erro: r.erro });
       sendResponse({ ok: true, texto: r.data.texto });
     })();

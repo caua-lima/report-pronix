@@ -41,7 +41,7 @@ function servidorFalso(opcoes = {}) {
 const terminou = (p) => {
   const sem = p.document.querySelector('#closer-report-badge [data-cr-acao="sem"]');
   if (sem && /Faltaram estes/.test(p.badge())) sem.click();
-  return /Report pronto|conversa mudou|Nenhuma mensagem|Não achei|Falha|Já existe/i.test(p.badge());
+  return /Report pronto|conversa mudou|Nenhuma mensagem|Não achei|Falha|Já existe|Não gerei o report/i.test(p.badge());
 };
 const limpar = (m) => ({ from: m.from, type: m.type, content: m.content });
 
@@ -500,10 +500,12 @@ test('WhatsApp: sem classes, sem "true_/false_" e sem tique, o remetente sai pel
   pagina.fechar();
 });
 
-test('WhatsApp: se nada indica quem mandou, o aviso final manda conferir (em vez de passar batido)', async () => {
-  const { envio, pagina } = await rodarWhatsApp(CONVERSA_SEM_SINAIS, { opcoes: { semSinais: true, posicao: false } });
-  assert.equal(envio.captureQuality.mensagensVendedor, 0);
-  assert.match(pagina.badge(), /Confira o report: nenhuma mensagem sua foi reconhecida/);
+test('WhatsApp: se nada indica quem mandou, NÃO gera — as falas sairiam trocadas (o vendedor virando o lead)', async () => {
+  const servidor = servidorFalso();
+  const { envio, pagina } = await rodarWhatsApp(CONVERSA_SEM_SINAIS, { servidor, opcoes: { semSinais: true, posicao: false } });
+  assert.equal(envio, undefined, 'nada foi para o servidor');
+  assert.equal(servidor.chamadas.reports.length, 0);
+  assert.match(pagina.badge(), /Não gerei o report\..*nenhuma foi reconhecida como sua/);
   pagina.fechar();
 });
 
@@ -608,6 +610,8 @@ test('WhatsApp: 10 áudios do lead sem data-id próprio viram 10 transcrições 
   assert.deepEqual(audios.map((m) => m.content), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13].map((i) => `transcrição do áudio ${i}`), 'cada um com o SEU arquivo, na ordem');
   assert.equal(servidor.chamadas.transcricoes, 12);
   assert.deepEqual([envio.mensagens[0].content, envio.mensagens[11].content], ['Me conta como está a sua operação', 'Perfeito, entendi tudo']);
+  // O bloco acima de todas tem data-id e contém mensagens minhas: nem por isso as do lead viram minhas.
+  assert.deepEqual(envio.mensagens.map((m) => m.from), ['eu', ...Array(10).fill('eles'), 'eu', 'eles', 'eles'], 'cada mensagem com o remetente certo');
   pagina.fechar();
 });
 

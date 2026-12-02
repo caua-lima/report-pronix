@@ -956,7 +956,11 @@ async function dadosDireto({ mensagens, nome, sdr, qualidade } = {}) {
     historico.filter((m) => m.from === 'eles').map((m) => m.content)
   );
   corrigirDecisorSemProva(dados, historico);
-  await aplicarConferencia(dados, historicoFormatado, { lead: nome, sdr });
+  // Áudio do lead que ficou sem transcrição (mídia que o WhatsApp não entrega mais): o handoff avisa, e a conferência
+  // não deixa passar "não citou…" — o que ele disse ali ninguém sabe.
+  const audiosLeadSemTexto = historico.filter((m) => m.from !== 'eu' && m.type === 'audio' && /^\[áudio/.test(String(m.content || '').trim())).length;
+  if (audiosLeadSemTexto) dados.audiosSemTranscricao = audiosLeadSemTexto;
+  await aplicarConferencia(dados, historicoFormatado, { lead: nome, sdr, audiosLeadSemTexto });
   // Desde quando conversa com o lead e desde quando a reunião está confirmada: das datas das mensagens
   // (a conversa inteira, não a resumida), sem IA.
   linhaDoTempo.aplicarNoReport(dados, bruto);

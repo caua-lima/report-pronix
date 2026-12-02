@@ -617,6 +617,21 @@ Na captura: mensagem respondida com o "responder" do WhatsApp chega como `[respo
 não vira fala de quem respondeu. Áudios da conversa são transcritos com o `whisper-large-v3` (erra menos número falado).
 A conversa só é resumida acima de 60 mil caracteres (`MAX_CONVERSATION_CHARS`).
 
+**Áudios e remetente (garantias da captura):**
+- Cada áudio da conversa é transcrito com insistência: até 3 tentativas no servidor nas falhas passageiras (limite de
+  uso, serviço ocupado, rede — a 3ª no modelo turbo) e mais uma volta na extensão para os que não vieram
+  (`src/audioConfiavel.js`). O que o Whisper inventa em silêncio ("Legendas pela comunidade Amara.org", "Obrigado por
+  assistir", a mesma frase em laço) é tirado antes de virar fala.
+- Áudio que mesmo assim não deu (mídia que o WhatsApp não entrega mais): a lista "Faltaram estes" deixa anexar o
+  arquivo; se gerar sem ele, o handoff e o rodapé do PDF avisam quantos áudios do lead ficaram sem transcrição, e a
+  conferência não deixa passar "não citou…" (o que ele disse ali ninguém sabe).
+- A conversa dos arquivos de áudio é atualizada antes de cada conferência (antes, se o report começasse logo depois de
+  abrir a conversa, os áudios desta conversa podiam ser recusados como sendo da anterior).
+- Remetente: a classe da própria bolha manda; um bloco com várias mensagens (o WhatsApp já pôs data-id acima de todas)
+  não serve mais de "linha" — antes, nesse caso, TODA mensagem virava do vendedor. O nome do contato no
+  `data-pre-plain-text` marca a mensagem como do lead. Se a leitura não reconhecer nenhuma mensagem de um dos lados
+  (4+ mensagens), o report NÃO é gerado — as falas sairiam trocadas.
+
 `CONFERENCIA_REPORT=0` desliga; `ANTHROPIC_MODEL_CONFERENCIA` troca o modelo da auditora (padrão: o do report; se o
 escolhido não existir na chave, volta para o do report); `CONFERENCIA_PRAZO_MS` (padrão 85000) é o tempo total da
 conferência. O custo das rodadas entra no custo do report.
