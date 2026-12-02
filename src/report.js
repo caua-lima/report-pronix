@@ -19,8 +19,9 @@ const LLM_PROVIDER = (process.env.LLM_PROVIDER || 'anthropic').toLowerCase();
 const { normalizarDores } = require('./dores');
 const linhaDoTempo = require('./linhaDoTempo');
 const { conferirReport } = require('./conferencia');
+const { blocoDeLeitura } = require('./respostas');
 
-const PROMPT_VERSAO = 'v14'; // v14: volta o "Como iniciar a reunião", mais completo
+const PROMPT_VERSAO = 'v15'; // v15: leitura das respostas difíceis ("não, isso eu tenho sim" = tem)
 // v13: report conferido contra a conversa (src/conferencia.js)
 // v12: decisor não é 'sozinho' com terceiro citado/contato compartilhado ou áudio do lead sem transcrição
 
@@ -269,6 +270,7 @@ LEITURA DA CONVERSA — regras de fidelidade:
 - Números e nomes exatamente como foram ditos. Sem valor exato, escreva o que foi dito ("uns 100 mil"), sem arredondar nem converter.
 - Citações: copie palavra por palavra uma fala do LEAD. Se não houver uma fala literal forte, devolva a lista vazia em vez de adaptar.
 - "[respondendo a "…"] texto": a pessoa usou o "responder" do WhatsApp. O trecho entre aspas é a mensagem ANTERIOR que ela está respondendo (quase sempre da outra pessoa) — NÃO é fala de quem responde, é só o contexto. Use-o para saber a que o "sim"/"ok"/"consigo" se refere.
+- Português falado — leia a FRASE INTEIRA do lead e a pergunta que ela responde, nunca só a primeira palavra: "Não, isso eu tenho sim", "não, consigo sim", "não, tenho" = TEM/CONSEGUE (o "não" do começo responde ou corrige o vendedor; o "sim" do fim manda). "Tenho não", "não tenho não" = NÃO tem. "Não tem problema", "sem problema", "por que não" = concorda. Pergunta negativa ("você não tem esse valor?") + "tenho" = TEM. "Sim, mas agora não consigo" = não consegue por enquanto (diga as duas partes). "Acho que sim", "talvez", "vou ver", "depende" = EM ABERTO, nunca confirmado. Depois da conversa pode vir a "LEITURA DAS RESPOSTAS QUE MAIS CONFUNDEM", feita por regras: confira com a conversa e use.
 
 O CORPO É OBRIGATÓRIO — é o coração do handoff, o que faz o closer SENTIR o lead antes da call. SEMPRE estas três seções, nesta ordem e com estes títulos exatos (com a conversa curta elas ficam curtas, mas existem):
 
@@ -432,6 +434,7 @@ function montarUserPromptBase(historicoFormatado, blocoContato) {
     '<conversa>\n' +
     neutralizarMarcas(historicoFormatado) +
     '\n</conversa>' +
+    blocoDeLeitura(historicoFormatado) +
     blocoContato +
     '\n\n---\n\nGere agora o relatório desta conversa, com os rótulos e as seções que ELA pede. ' +
     'Nomes de pessoas: copie exatamente como aparecem; se não foi dito, não invente.'
