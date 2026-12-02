@@ -18,8 +18,10 @@ const LLM_PROVIDER = (process.env.LLM_PROVIDER || 'anthropic').toLowerCase();
 // confundido com o antigo e nunca rodar de novo pra mesma conversa.
 const { normalizarDores } = require('./dores');
 const linhaDoTempo = require('./linhaDoTempo');
+const { conferirReport } = require('./conferencia');
 
-const PROMPT_VERSAO = 'v12'; // v12: decisor não é 'sozinho' com terceiro citado/contato compartilhado ou áudio do lead sem transcrição
+const PROMPT_VERSAO = 'v13'; // v13: report conferido contra a conversa (src/conferencia.js)
+// v12: decisor não é 'sozinho' com terceiro citado/contato compartilhado ou áudio do lead sem transcrição
 
 // Modo de qualidade só troca o MODELO da Anthropic — nunca inferido sozinho:
 // "standard" é o comportamento de sempre (ANTHROPIC_MODEL), então nenhum
@@ -897,6 +899,25 @@ function corrigirDecisorSemProva(dados, historico) {
   return true;
 }
 
+/**
+ * Segunda leitura: cada afirmação do report é conferida contra a conversa (src/conferencia.js). O que não tem prova
+ * sai ou é corrigido; o resultado vai em dados.conferencia (o PDF e o handoff dizem se foi conferido).
+ * CONFERENCIA_REPORT=0 desliga.
+ */
+async function aplicarConferencia(dados, conversa) {
+  if (process.env.CONFERENCIA_REPORT === '0') return;
+  const r = await conferirReport(dados, conversa, (pedido) =>
+    chamarFerramenta({ ...pedido, timeoutMs: Number(process.env.CONFERENCIA_TIMEOUT_MS) || 60000 }));
+  const { uso, ...resultado } = r;
+  dados.conferencia = resultado;
+  // O custo da conferência entra no custo do report (mesmo modelo: soma; outro modelo: fica à parte).
+  if (uso && dados.uso) {
+    if (!uso.modelo || uso.modelo === dados.uso.modelo) {
+      for (const k of ['entrada', 'saida', 'cacheLeitura', 'cacheEscrita']) dados.uso[k] = (dados.uso[k] || 0) + (uso[k] || 0);
+    } else dados.uso.conferencia = uso;
+  }
+}
+
 async function dadosDireto({ mensagens, nome, sdr, qualidade } = {}) {
   const bruto = (Array.isArray(mensagens) ? mensagens : [])
     .map(normalizarMensagem)
@@ -912,7 +933,8 @@ async function dadosDireto({ mensagens, nome, sdr, qualidade } = {}) {
   // sinal comercial (nunca remove dor/orçamento/decisor/objeção — só repetição).
   const { historico, resumida } = normalizarConversa(bruto);
 
-  const userPrompt = montarUserPrompt(montarHistoricoFormatado(historico), nome, sdr);
+  const historicoFormatado = montarHistoricoFormatado(historico);
+  const userPrompt = montarUserPrompt(historicoFormatado, nome, sdr);
   const dados = await processarComLLM(userPrompt, nome, qualidade);
   dados.resumida = resumida;
   aplicarVerificacaoDeCitacoes(
@@ -920,6 +942,7 @@ async function dadosDireto({ mensagens, nome, sdr, qualidade } = {}) {
     historico.filter((m) => m.from === 'eles').map((m) => m.content)
   );
   corrigirDecisorSemProva(dados, historico);
+  await aplicarConferencia(dados, historicoFormatado);
   // Desde quando conversa com o lead e desde quando a reunião está confirmada: das datas das mensagens
   // (a conversa inteira, não a resumida), sem IA.
   linhaDoTempo.aplicarNoReport(dados, bruto);
@@ -1114,6 +1137,7 @@ async function dadosDeTexto({ texto, nome, sdr, qualidade, ligacao } = {}) {
   // Texto livre não diz quem falou: confere contra todas as linhas.
   // Na ligação dá para saber: só vale como fala do lead o que é dele.
   aplicarVerificacaoDeCitacoes(dados, ligacao ? falasDaLigacao(textoNormalizado) : textoNormalizado.split('\n'));
+  await aplicarConferencia(dados, textoNormalizado);
   return dados;
 }
 
@@ -1147,10 +1171,10 @@ module.exports = {
  * Chamada avulsa com outra ferramenta de saída estruturada (ex.: resumo rápido). Mesmo retry,
  * cache de prompt e contagem de tokens do report.
  */
-async function chamarFerramenta({ system, userPrompt, tool, modelo, maxTokens }) {
+async function chamarFerramenta({ system, userPrompt, tool, modelo, maxTokens, timeoutMs }) {
   if (LLM_PROVIDER === 'ollama') {
     const campos = Object.keys(tool.input_schema.properties).join(', ');
     return chamarOllama(`${userPrompt}\n\nResponda SÓ com um JSON com os campos: ${campos}.`, system);
   }
-  return chamarAnthropic(userPrompt, system, 'standard', { tool, modelo, maxTokens });
+  return chamarAnthropic(userPrompt, system, 'standard', { tool, modelo, maxTokens, timeoutMs });
 }

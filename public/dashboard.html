@@ -4515,7 +4515,7 @@
         const r = await fetchComTempo('/api/report-texto', {
           method: 'POST', headers: hdr({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ texto, nome, forcarNovo: !!forcarNovo, ...(baseId ? { baseId } : {}), ...(ligacao ? { ligacao: true } : {}) }),
-        }, ligacao ? 185000 : undefined);
+        }, ligacao ? 185000 : 150000); // report + conferência contra a conversa
         const data = await r.json();
         if (!r.ok) throw new Error(data.erro || 'Erro ao gerar o report.');
         // Idempotência: mesma conversa já gerada antes — não chama a IA de novo sem o SDR escolher

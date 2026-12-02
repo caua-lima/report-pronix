@@ -17,7 +17,8 @@ const SINAIS_COMERCIAIS = [
   'esposa', 'marido', 'faturo', 'faturamento', 'cnpj',
 ];
 
-const MAX_CONVERSATION_CHARS_PADRAO = 24000;
+// Conversa cortada é informação errada no handoff (um "ok" que confirmava o valor some): o limite é alto.
+const MAX_CONVERSATION_CHARS_PADRAO = 60000;
 
 function contemSinalComercial(texto) {
   const t = String(texto || '').toLowerCase();

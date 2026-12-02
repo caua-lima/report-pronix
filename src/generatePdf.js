@@ -22,6 +22,14 @@ const VERDE = '#1fbf5c';
 const MARGIN = 46;
 
 /** A marca: folha de relatório com o selo de "pronto", no quadrado âmbar (desenhada num espaço 0..128). */
+
+/** Selo do rodapé: o report passou (ou não) pela conferência contra a conversa (src/conferencia.js). */
+function seloConferencia(dados) {
+  const c = dados && dados.conferencia;
+  if (!c) return '';
+  return c.feita ? 'Conferido com a conversa  ·  ' : 'NÃO conferido: revise  ·  ';
+}
+
 function desenharMarca(doc, x, y, tam) {
   const s = tam / 128;
   const p = (px, py) => [x + px * s, y + py * s];
@@ -404,7 +412,7 @@ function renderizarPdf(dados) {
           { width: doc.page.width - MARGIN * 2, align: 'left', lineBreak: false }
         );
         doc.font('Helvetica').fontSize(8).fillColor('#8f8a7f').text(
-          `Handoff de pré-vendas  ·  SDR: ${sdr}  ·  ${i + 1}/${range.count}`,
+          `Handoff de pré-vendas  ·  ${seloConferencia(dados)}SDR: ${sdr}  ·  ${i + 1}/${range.count}`,
           MARGIN,
           yRod + 7,
           { width: doc.page.width - MARGIN * 2, align: 'right', lineBreak: false }

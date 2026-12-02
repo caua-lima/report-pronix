@@ -595,6 +595,19 @@ duas ligadas, o cartão pulava de lugar e desligar a "Popup do lead" de uma sumi
 (1.5.3+) avisa na página (`data-report-dono="pronix"`) que é ele quem desenha; o Closer Report (1.13.2+),
 vendo o aviso, não consulta o RD nem desenha nada. Sem o Report PRONIX, o Closer Report volta a funcionar sozinho.
 
+### Conferência do report contra a conversa
+
+Todo report (WhatsApp Web, painel, celular, ligação) passa por uma **segunda leitura** antes de virar PDF e handoff
+(`src/conferencia.js`). Cada afirmação — linhas do resumo, bullets das seções, dores, desenrolar, sinais de compra e
+timing — é julgada por uma IA auditora contra a conversa: **confere**, **corrigir** (com o texto certo) ou **sem prova**.
+Depois, sem IA, o código confere o que é exato: a prova citada tem de existir na conversa e **todo número** do texto
+final tem de ter sido dito (R$3.000 = 3 mil = três mil = 3k; número calculado que ninguém disse sai). O que não passa
+é corrigido ou retirado; investimento, motivação e decisor sem prova viram "confirmar no início da call". O rodapé do
+PDF e o fim do handoff dizem **"Conferido com a conversa"** (com quantas foram corrigidas/retiradas) ou, se a auditoria
+falhou, **"NÃO conferido: revise"**. `CONFERENCIA_REPORT=0` desliga; `ANTHROPIC_MODEL_CONFERENCIA` troca o modelo da
+auditora (padrão: o mesmo do report); `CONFERENCIA_TIMEOUT_MS` (padrão 60000). O custo entra no custo do report.
+A conversa só é resumida acima de 60 mil caracteres (`MAX_CONVERSATION_CHARS`).
+
 ### Handoff pelo celular (`/celular`)
 
 Página enxuta para o celular (abra `/celular` no navegador do aparelho, com a mesma chave da extensão): cole a

@@ -302,7 +302,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         vinculo: msg.vinculo || null,
         // A profissão do formulário do RD: vai para o PDF de quem tem "Profissão no report" ligado.
         formulario: msg.formulario || null,
-      });
+      }, { timeoutMs: 150000 }); // o report e a conferência dele contra a conversa
       if (!r.ok) return sendResponse({ ok: false, erro: r.erro });
       // Idempotência: mesma conversa já gerada antes — o content script decide
       // se pergunta ao SDR e reenvia com forcarNovo:true.

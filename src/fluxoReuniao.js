@@ -97,6 +97,9 @@ function textoDoHandoff(dados, { sdr = '', quando = '' } = {}) {
     linhas.push('', 'COISAS PARA USAR CONTRA O LEAD');
     alavancas.forEach((a) => linhas.push(`- "${a.fala}" — ${a.usar}`));
   }
+  const c = d.conferencia;
+  if (c && c.feita) linhas.push('', `Conferido com a conversa: ${c.checados} informações checadas${c.corrigidos ? `, ${c.corrigidos} corrigida(s)` : ''}${c.removidos ? `, ${c.removidos} sem prova retirada(s)` : ''}.`);
+  else if (c) linhas.push('', 'ATENÇÃO: este handoff NÃO passou pela conferência automática — revise antes de usar.');
   linhas.push('', `Report PRONIX${sdr ? ` de ${sdr}` : ''}${quando ? ` em ${quando}` : ''}.`);
   return linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 6000);
 }
