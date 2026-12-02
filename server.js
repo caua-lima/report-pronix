@@ -1351,13 +1351,14 @@ app.post('/api/crm/desqualificar', auth, async (req, res) => {
   }
 });
 
+// Os botões do painel (duplicado, Qualificado, Reunião realizada) valem para TODO usuário com a ficha do CRM, como o
+// Desqualificar: não dependem da "Automação RD". Cada rota confere que o card é do lead da conversa aberta.
 /**
  * Painel lateral: o card mais antigo de um lead com dois em aberto vira perda por duplicidade. Os dois cards têm de
  * ser do lead da conversa aberta (confere na ficha).
  */
 app.post('/api/crm/duplicado', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return; // no Report PRONIX, o Desqualificar e os botões do painel vêm com a automação do cartão
     if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     const { busca = {}, dealId, manterId } = req.body || {};
     const lead = await crm.consultarLead({ telefone: busca.telefone, nome: busca.nome, contatoId: busca.contatoId });
@@ -1376,7 +1377,6 @@ app.post('/api/crm/duplicado', auth, async (req, res) => {
 /** Painel lateral, "Reunião realizada" ou "Qualificado" (alvo): o caminho até a etapa, os closers e de onde vem o handoff (não escreve). */
 app.post('/api/crm/realizada/plano', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return; // no Report PRONIX, o Desqualificar e os botões do painel vêm com a automação do cartão
     if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     const { busca = {}, dealId, closerNome, alvo } = req.body || {};
     // Conferir que o card é do lead e montar o caminho vão juntos (o plano não escreve nada no CRM).
@@ -1397,7 +1397,6 @@ app.post('/api/crm/realizada/plano', auth, async (req, res) => {
 /** Painel lateral, "Reunião realizada" confirmada: move o card pelo caminho, define o closer e grava o handoff. */
 app.post('/api/crm/realizada', auth, async (req, res) => {
   try {
-    if (semAutomacao(req, res)) return; // no Report PRONIX, o Desqualificar e os botões do painel vêm com a automação do cartão
     if (!req.usuario.fichaCrm) return res.status(403).json({ erro: 'Ficha do lead desligada para este usuário.' });
     const { busca = {}, dealId, assinatura, closerId, handoff, complemento, closerNome, alvo } = req.body || {};
     const qual = alvo === 'qualificado' ? 'qualificado' : 'realizada';

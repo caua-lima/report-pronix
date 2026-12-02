@@ -1664,7 +1664,8 @@
   let painelEnviado; // undefined = mandar de novo na próxima vez
   function publicarPainel(estado) {
     // No Report PRONIX, os botões que escrevem no CRM vêm com a automação do cartão.
-    const carga = estado ? { ...estado, podeEscrever: ficha.automacao === true, cartao: modeloDoCartao(estado) } : null;
+    // Botões do painel (duplicado, Qualificado, Reunião realizada): todo usuário com a ficha do CRM, como o Desqualificar.
+    const carga = estado ? { ...estado, podeEscrever: ficha.automacao === true || ficha.podeDesqualificar === true, cartao: modeloDoCartao(estado) } : null;
     let json;
     try {
       json = JSON.stringify(carga);

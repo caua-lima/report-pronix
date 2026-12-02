@@ -395,10 +395,12 @@ test('anotação com valor de modelo não preenchido ({{…}}) de uma integraç�
   ]);
 });
 
-test('botões do painel (duplicado, qualificado, reunião realizada): sem a automação do cartão, 403; com ela, a rota responde sem erro de código', async () => {
+test('botões do painel (duplicado, qualificado, reunião realizada): valem para todo usuário com a ficha do CRM (sem a automação do cartão também) e a rota responde sem erro de código', async () => {
   for (const rota of ['/api/crm/duplicado', '/api/crm/realizada/plano', '/api/crm/realizada']) {
-    const sem = await post(rota, { busca: { telefone: '5571999998888' }, dealId: 'd1' }, { chave: E.sdr });
-    assert.equal(sem.status, 403, rota);
+    const sem = await post(rota, { busca: { telefone: '5571999998888' }, dealId: 'd1', manterId: 'd2' }, { chave: E.sdr });
+    assert.notEqual(sem.status, 403, rota + ': SDR sem a automação também usa');
+    assert.notEqual(sem.status, 500, rota);
+    assert.doesNotMatch(String(sem.json.erro || ''), /is not defined|is not a function|não liberada/, rota);
     const com = await post(rota, { busca: { telefone: '5571999998888' }, dealId: 'd1', manterId: 'd2' }, { chave: E.admin });
     assert.notEqual(com.status, 500, rota);
     assert.doesNotMatch(String(com.json.erro || ''), /is not defined|is not a function/, rota);

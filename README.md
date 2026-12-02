@@ -323,7 +323,7 @@ anotação (`src/sugestaoDesq.js`, `POST /api/crm/sugestao-desqualificacao`). Se
 
 ### Botões que escrevem no CRM (painel lateral)
 
-Para quem tem o acesso do **Desqualificar**, o painel ganha três botões. Nada muda no CRM sem confirmar no painel.
+Todo usuário com a ficha do CRM tem, no painel, estes três botões (não dependem da "Automação RD", como o Desqualificar). Nada muda no CRM sem confirmar no painel.
 
 - **Perder como duplicado** — aparece no card **mais antigo** quando o lead tem dois ou mais em aberto (o mais novo
   é o que fica), mesmo que o card antigo seja de outra pessoa. Marca a perda com o motivo de duplicidade cadastrado
