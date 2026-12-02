@@ -595,6 +595,14 @@ duas ligadas, o cartão pulava de lugar e desligar a "Popup do lead" de uma sumi
 (1.5.3+) avisa na página (`data-report-dono="pronix"`) que é ele quem desenha; o Closer Report (1.13.2+),
 vendo o aviso, não consulta o RD nem desenha nada. Sem o Report PRONIX, o Closer Report volta a funcionar sozinho.
 
+### Handoff pelo celular (`/celular`)
+
+Página enxuta para o celular (abra `/celular` no navegador do aparelho, com a mesma chave da extensão): cole a
+conversa copiada do WhatsApp (ou anexe o .txt do **Exportar conversa**), gere o handoff e **copie**, **compartilhe** ou
+baixe o PDF. Mais abaixo, **Passar para Reunião realizada** busca o card do lead pelo telefone/nome, mostra o
+caminho até o funil dos Closers, pede o closer e, ao confirmar, move o card com este handoff (mesmas rotas e regras
+do painel lateral, inclusive a "Automação RD" desse botão). Usa `/api/report-texto`, `/api/crm/lead` e `/api/crm/realizada`.
+
 ### Desqualificar pelo WhatsApp
 
 No cartão do lead, o botão **Desqualificar** (para **todo usuário com a ficha do CRM**, sem depender da "Automação RD") mostra os motivos de

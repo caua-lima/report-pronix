@@ -180,6 +180,8 @@ app.get('/', dashboard);
 app.get('/manual', dashboard);
 app.get('/admin', dashboard);
 app.get('/dia', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dia.html')));
+// Handoff pelo celular: página enxuta para colar a conversa, gerar o handoff e passar o card para Reunião realizada.
+app.get('/celular', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'celular.html')));
 
 // Política de privacidade — exigida pela Chrome Web Store; URL fixa e pública.
 app.get('/privacidade', (_req, res) =>

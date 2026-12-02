@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#18171b" />
+  <title>Handoff pelo celular — Report PRONIX</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/icon128.png" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ouro: #ffb800; --preto: #18171b;
+      --bg: #f3efe6; --card: #fffdf7; --campo: #ffffff; --border: #e2dbc9;
+      --text: #18171b; --text-2: #4d4a45; --muted: #6f6a60;
+      --danger: #c2331f; --ok: #0f7a43;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ouro: #ffc233; --bg: #121113; --card: #1a191c; --campo: #141316; --border: #2f2d32;
+        --text: #f3efe6; --text-2: #bcb7ab; --muted: #8f8a7f; --danger: #ff6f5c; --ok: #3ddc84; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 16px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; margin: 4px 0 2px; }
+    .sub { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    h2 { font-size: 1rem; margin: 0 0 10px; }
+    label { display: block; font-size: .85rem; color: var(--text-2); margin: 10px 0 4px; }
+    input, textarea, select { width: 100%; font: inherit; color: var(--text); background: var(--campo); border: 1px solid var(--border);
+      border-radius: 9px; padding: 12px; }
+    textarea { min-height: 180px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 10px;
+      border: 0; background: var(--ouro); color: #18171b; font: inherit; font-weight: 700; cursor: pointer; }
+    .btn.sec { background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    .btn.bloco { width: 100%; }
+    .btn:disabled { opacity: .55; }
+    .linha { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .linha > .btn { flex: 1 1 140px; }
+    .status { margin-top: 10px; font-size: .92rem; min-height: 1.2em; }
+    .status.erro { color: var(--danger); } .status.ok { color: var(--ok); }
+    pre { white-space: pre-wrap; word-break: break-word; background: var(--campo); border: 1px solid var(--border); border-radius: 9px;
+      padding: 12px; font: .9rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; max-height: 52vh; overflow: auto; margin: 0; }
+    .opcao { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--border); border-radius: 9px; margin-top: 8px; }
+    .opcao input { width: auto; margin-top: 3px; }
+    .opcao small { display: block; color: var(--muted); }
+    .hidden { display: none !important; }
+    .dica { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Handoff pelo celular</h1>
+  <p class="sub">Cole a conversa do WhatsApp, gere o handoff e, se quiser, já passe o card para Reunião realizada.</p>
+
+  <div class="card" id="boxChave">
+    <h2>Sua chave</h2>
+    <input id="chave" type="password" placeholder="pnx_…" autocomplete="off" autocapitalize="off" />
+    <div class="dica">Fica só neste aparelho. É a mesma chave da extensão e do painel.</div>
+  </div>
+
+  <div class="card">
+    <h2>1. A conversa</h2>
+    <label for="nome">Nome do lead</label>
+    <input id="nome" type="text" placeholder="Ex.: Márcia Gonçalves" autocomplete="off" />
+    <label for="telefone">Telefone do lead <span style="color:var(--muted)">(opcional, ajuda a achar o card no CRM)</span></label>
+    <input id="telefone" type="tel" inputmode="tel" placeholder="DDD + número" autocomplete="off" />
+    <label for="texto">Conversa</label>
+    <textarea id="texto" placeholder="No WhatsApp: segure uma mensagem, selecione todas e toque em copiar. Depois toque em Colar aqui."></textarea>
+    <div class="linha">
+      <button class="btn sec" id="colar" type="button">📋 Colar</button>
+      <button class="btn sec" id="anexar" type="button">📎 Anexar .txt</button>
+      <input id="arquivo" type="file" accept=".txt,text/plain,.zip" class="hidden" />
+    </div>
+    <div class="dica">Também vale o <b>Exportar conversa</b> do WhatsApp (sem mídia): salve o arquivo e anexe aqui. O .txt vem direto; se vier em .zip, abra e anexe o .txt de dentro.</div>
+    <button class="btn bloco" id="gerar" type="button" style="margin-top:14px">Gerar handoff</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card hidden" id="dup">
+    <h2>Esse report já existe</h2>
+    <div id="dupTexto" class="dica" style="margin:0 0 8px"></div>
+    <button class="btn sec bloco" id="dupGerar" type="button">Gerar de novo mesmo assim (custa de novo)</button>
+  </div>
+
+  <div class="card hidden" id="resultado">
+    <h2>2. Handoff pronto</h2>
+    <pre id="handoff"></pre>
+    <div class="linha">
+      <button class="btn" id="copiar" type="button">Copiar</button>
+      <button class="btn sec" id="compartilhar" type="button">Compartilhar</button>
+      <button class="btn sec" id="pdf" type="button">Baixar PDF</button>
+    </div>
+    <div class="status" id="statusRes"></div>
+  </div>
+
+  <div class="card hidden" id="crm">
+    <h2>3. Passar para Reunião realizada (CRM)</h2>
+    <div class="dica" style="margin:0 0 8px">O card vai para o funil dos Closers com o closer escolhido e este handoff. Nada muda no CRM sem você confirmar.</div>
+    <button class="btn sec bloco" id="buscar" type="button">Buscar o card deste lead</button>
+    <div id="cards"></div>
+    <div id="planoBox" class="hidden">
+      <label for="closer">Closer da reunião</label>
+      <select id="closer"></select>
+      <div class="dica" id="caminho"></div>
+      <button class="btn bloco" id="confirmar" type="button" style="margin-top:12px">Confirmar: Reunião realizada</button>
+    </div>
+    <div class="status" id="statusCrm"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var guardar = function (k, v) { try { localStorage.setItem(k, v); } catch (_) { /* sem storage */ } };
+  var ler = function (k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+  var chave = function () { return $('chave').value.trim(); };
+  var hdr = function () { return { 'Content-Type': 'application/json', 'x-cr-key': chave() }; };
+  var estado = { id: '', pdf: '', arquivo: '', texto: '', card: '', plano: null };
+
+  $('chave').value = ler('crChave');
+  $('chave').addEventListener('change', function () { guardar('crChave', chave()); });
+  $('nome').value = ler('crCelNome');
+
+  function msg(id, texto, tipo) { var e = $(id); e.textContent = texto || ''; e.className = 'status' + (tipo ? ' ' + tipo : ''); }
+  async function api(rota, corpo, metodo) {
+    var r = await fetch(rota, { method: metodo || 'POST', headers: hdr(), body: corpo ? JSON.stringify(corpo) : undefined });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.erro || 'Erro ' + r.status);
+    return j;
+  }
+  var busca = function () { return { telefone: $('telefone').value.replace(/\D/g, ''), nome: $('nome').value.trim() }; };
+
+  $('colar').addEventListener('click', async function () {
+    try { $('texto').value = await navigator.clipboard.readText(); msg('status', ''); }
+    catch (_) { msg('status', 'O celular não deixou colar por aqui. Toque e segure no campo e escolha Colar.', 'erro'); }
+  });
+  $('anexar').addEventListener('click', function () { $('arquivo').click(); });
+  $('arquivo').addEventListener('change', async function () {
+    var f = $('arquivo').files && $('arquivo').files[0];
+    if (!f) return;
+    if (/\.zip$/i.test(f.name)) { msg('status', 'Abra o .zip no celular e anexe o .txt de dentro.', 'erro'); $('arquivo').value = ''; return; }
+    $('texto').value = await f.text();
+    if (!$('nome').value.trim()) { var m = /conversa do WhatsApp com (.+?)(\.txt)?$/i.exec(f.name); if (m) $('nome').value = m[1].trim(); }
+    $('arquivo').value = ''; msg('status', 'Conversa carregada: ' + f.name, 'ok');
+  });
+
+  async function gerar(forcarNovo) {
+    var texto = $('texto').value.trim();
+    if (!chave()) return msg('status', 'Coloque a sua chave.', 'erro');
+    if (!texto) return msg('status', 'Cole ou anexe a conversa antes de gerar.', 'erro');
+    guardar('crChave', chave()); guardar('crCelNome', $('nome').value.trim());
+    $('gerar').disabled = true; $('dup').classList.add('hidden'); $('resultado').classList.add('hidden'); $('crm').classList.add('hidden');
+    msg('status', 'Gerando… pode levar até 1 minuto.');
+    try {
+      var j = await api('/api/report-texto', { texto: texto, nome: $('nome').value.trim(), forcarNovo: !!forcarNovo });
+      if (j.duplicado) {
+        $('dupTexto').textContent = 'Esta mesma conversa já gerou um report' + (j.existente && j.existente.quando ? ' em ' + new Date(j.existente.quando).toLocaleString('pt-BR') : '') + '. Abra o existente no painel ou gere de novo.';
+        $('dup').classList.remove('hidden'); msg('status', ''); return;
+      }
+      estado.id = j.id; estado.pdf = j.arquivoBase64; estado.arquivo = j.arquivo || 'handoff.pdf';
+      var t = await api('/api/report-base/' + encodeURIComponent(j.id), null, 'GET');
+      estado.texto = t.texto;
+      $('handoff').textContent = t.texto;
+      $('resultado').classList.remove('hidden'); $('crm').classList.remove('hidden');
+      msg('status', 'Handoff gerado.', 'ok');
+      $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { msg('status', e.message, 'erro'); }
+    finally { $('gerar').disabled = false; }
+  }
+  $('gerar').addEventListener('click', function () { gerar(false); });
+  $('dupGerar').addEventListener('click', function () { gerar(true); });
+
+  $('copiar').addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText(estado.texto); msg('statusRes', 'Handoff copiado.', 'ok'); }
+    catch (_) { msg('statusRes', 'Não consegui copiar. Selecione o texto e copie.', 'erro'); }
+  });
+  $('compartilhar').addEventListener('click', async function () {
+    if (navigator.share) { try { await navigator.share({ title: 'Handoff ' + $('nome').value.trim(), text: estado.texto }); } catch (_) { /* cancelou */ } }
+    else msg('statusRes', 'Este navegador não compartilha. Use o botão Copiar.', 'erro');
+  });
+  function blobPdf() { var b = atob(estado.pdf), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'application/pdf' }); }
+  $('pdf').addEventListener('click', async function () {
+    var blob = blobPdf(), arq = new File([blob], estado.arquivo, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq] }); return; } catch (_) { /* cancelou: cai no download */ } }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = estado.arquivo; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---- CRM: Reunião realizada ----
+  $('buscar').addEventListener('click', async function () {
+    msg('statusCrm', 'Procurando o lead no CRM…'); $('cards').innerHTML = ''; $('planoBox').classList.add('hidden');
+    try {
+      var b = busca();
+      if (!b.telefone && !b.nome) throw new Error('Informe o nome ou o telefone do lead lá em cima.');
+      var j = await api('/api/crm/lead', b);
+      var cards = (j.ficha && j.ficha.negociacoes) || [];
+      if (!j.encontrado || !cards.length) throw new Error('Não achei card deste lead no CRM. Confira o telefone ou o nome.');
+      var box = $('cards');
+      cards.forEach(function (c, i) {
+        var l = document.createElement('label'); l.className = 'opcao';
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'card'; r.value = c.id; if (c.escolhida || cards.length === 1) r.checked = true;
+        var d = document.createElement('div'); d.textContent = c.nome || 'Card';
+        var s = document.createElement('small'); s.textContent = [c.funil, c.etapa, c.responsavel].filter(Boolean).join(' › ');
+        d.appendChild(s); l.appendChild(r); l.appendChild(d); box.appendChild(l);
+        r.addEventListener('change', function () { montarPlano(c.id); });
+      });
+      var marcado = cards.find(function (c) { return c.escolhida; }) || cards[0];
+      msg('statusCrm', '');
+      montarPlano(marcado.id);
+    } catch (e) { msg('statusCrm', e.message, 'erro'); }
+  });
+  async function montarPlano(dealId) {
+    estado.card = dealId; $('planoBox').classList.add('hidden'); msg('statusCrm', 'Conferindo o caminho do card…');
+    try {
+      var p = await api('/api/crm/realizada/plano', { busca: busca(), dealId: dealId });
+      estado.plano = p;
+      $('closer').innerHTML = (p.closers || []).map(function (c) { return '<option value="' + c.id + '">' + c.nome.replace(/[<>&]/g, '') + '</option>'; }).join('');
+      if (p.closerSugerido) $('closer').value = p.closerSugerido;
+      $('caminho').textContent = 'Caminho: ' + (p.passos || []).map(function (s) { return (s.tipo === 'funil' ? s.funilNome + ' › ' : '') + s.etapaNome; }).join(' → ');
+      $('planoBox').classList.remove('hidden'); msg('statusCrm', '');
+    } catch (e) { msg('statusCrm', e.message, 'erro'); }
+  }
+  $('confirmar').addEventListener('click', async function () {
+    if (!estado.plano || !$('closer').value) return msg('statusCrm', 'Escolha o closer.', 'erro');
+    if (!confirm('Passar este card para Reunião realizada no CRM?')) return;
+    $('confirmar').disabled = true; msg('statusCrm', 'Passando o card…');
+    try {
+      var r = await api('/api/crm/realizada', { busca: busca(), dealId: estado.card, assinatura: estado.plano.assinatura, closerId: $('closer').value, handoff: estado.texto });
+      msg('statusCrm', 'Pronto: ' + (r.feitos || []).join(' › '), 'ok');
+      $('planoBox').classList.add('hidden');
+    } catch (e) { msg('statusCrm', e.message + (e.feitos && e.feitos.length ? '' : ''), 'erro'); }
+    finally { $('confirmar').disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
