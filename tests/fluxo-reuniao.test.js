@@ -151,7 +151,7 @@ const DADOS_REPORT = {
   sinais_compra: ['Perguntou como paga'],
   timing: { status: 'quase', titulo: 'Depende da esposa', porque: 'A esposa aprova o investimento', fala: 'vou ver com ela' },
   alavancas: [{ fala: 'eu decido sozinho', usar: 'devolver se pedir para pensar' }],
-  abertura: 'Oi, o Cauã me passou o seu contexto.', // report antigo: não vai mais para o texto
+  abertura: 'Oi, o Cauã me passou o seu contexto.',
 };
 
 test('o report vira o texto do handoff, nos tópicos que o closer lê', () => {
@@ -160,7 +160,7 @@ test('o report vira o texto do handoff, nos tópicos que o closer lê', () => {
     'PORTAS QUE DEVEM SER FECHADAS', '1. Mostrar casos de loja física', 'SINAIS DE COMPRA', 'COISAS PARA USAR CONTRA O LEAD', '- "eu decido sozinho" — devolver se pedir para pensar', 'Report PRONIX de Cauã Lima em 23/10/2026.']) {
     assert.ok(t.includes(x), 'faltou: ' + x);
   }
-  assert.ok(!t.includes('ABERTURA SUGERIDA'), 'a abertura saiu do report');
+  assert.ok(t.includes('COMO INICIAR A REUNIÃO\nOi, o Cauã me passou o seu contexto.'), 'a abertura vai no handoff');
 });
 
 test('funil que vai até a reunião: Qualificado → Reunião Agendada (closer + handoff do report) → Reunião Realizada', async () => {

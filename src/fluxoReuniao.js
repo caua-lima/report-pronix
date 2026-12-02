@@ -92,6 +92,7 @@ function textoDoHandoff(dados, { sdr = '', quando = '' } = {}) {
     linhas.push('', 'SINAIS DE COMPRA');
     d.sinais_compra.forEach((x) => linhas.push(`- ${x}`));
   }
+  if (d.abertura) linhas.push('', 'COMO INICIAR A REUNIÃO', d.abertura);
   const alavancas = (Array.isArray(d.alavancas) ? d.alavancas : []).filter((a) => a && a.fala && a.usar);
   if (alavancas.length) {
     linhas.push('', 'COISAS PARA USAR CONTRA O LEAD');

@@ -545,15 +545,16 @@ test('momento do lead e perfil: título e fala da IA vão para o report; fala in
   assert.match(system, /TIMING DO LEAD \(campo "timing"\)[\s\S]*TOMADA DE DECISÃO/);
   assert.match(system, /COISAS PARA USAR CONTRA O LEAD \(campo "alavancas"\)/);
   assert.match(system, /"Portas que devem ser fechadas" \(numerada:true/);
-  assert.doesNotMatch(system, /"abertura":|"frase_impacto":/, 'abertura e frase de impacto saíram do prompt');
+  assert.doesNotMatch(system, /"frase_impacto":/, 'a frase de impacto saiu do prompt');
+  assert.match(system, /- "abertura" \(bloco "Como iniciar a reunião"\)[\s\S]*É isso mesmo\? Mudou alguma coisa/, 'a abertura voltou, com o roteiro completo');
   assert.match(system, /Prefira uma que NÃO esteja em "citacoes"/);
   assert.match(system, /Em "evitar", UMA frase curta com o que faz este lead esfriar/);
   const schema = chamadasAnthropic[0].tools[0].input_schema;
   assert.deepEqual(schema.properties.consciencia.required, ['nivel', 'titulo', 'fala', 'porque']);
   assert.deepEqual(schema.properties.perfil.required, ['tipo', 'evidencia', 'conduzir', 'evitar']);
   assert.deepEqual(schema.properties.timing.required, ['status', 'titulo', 'porque', 'fala']);
-  assert.ok(schema.required.includes('timing') && schema.required.includes('alavancas') && !schema.required.includes('abertura'));
-  assert.equal(schema.properties.abertura, undefined);
+  assert.ok(schema.required.includes('timing') && schema.required.includes('alavancas') && schema.required.includes('abertura'));
+  assert.equal(schema.properties.abertura.type, 'string');
   assert.equal(schema.properties.frase_impacto, undefined);
 
   // 2) fala que o lead não disse sai (o título fica); título com o nome da régua é trocado por um de reserva

@@ -20,7 +20,8 @@ const { normalizarDores } = require('./dores');
 const linhaDoTempo = require('./linhaDoTempo');
 const { conferirReport } = require('./conferencia');
 
-const PROMPT_VERSAO = 'v13'; // v13: report conferido contra a conversa (src/conferencia.js)
+const PROMPT_VERSAO = 'v14'; // v14: volta o "Como iniciar a reunião", mais completo
+// v13: report conferido contra a conversa (src/conferencia.js)
 // v12: decisor não é 'sozinho' com terceiro citado/contato compartilhado ou áudio do lead sem transcrição
 
 // Modo de qualidade só troca o MODELO da Anthropic — nunca inferido sozinho:
@@ -342,6 +343,7 @@ Preencha pela ferramenta "gerar_relatorio":
 - "resumo": linhas rótulo/valor tiradas da conversa, SEMPRE com Investimento, Motivação e Decisor(es) preenchidos com o que a conversa deu (sem inventar: se não foi dito, diga isso e "confirmar no início da call"), mais o que fizer sentido (status/nicho, urgência quando houver).
 - "secoes": SEMPRE "Perfil e momento", "Dor e objetivo" e "Portas que devem ser fechadas" (numerada:true), nesta ordem, conforme O CORPO É OBRIGATÓRIO. Títulos exatamente assim, sem emoji. Nunca devolva secoes vazio.
 - "citacoes" (seção "Nas palavras do lead"): 1 a 3 FALAS EXATAS/verbatim do LEAD (copiadas literalmente das linhas do LEAD, inclusive áudios) que deixam o closer ANIMADO para a reunião. É a vitrine do lead: PROCURE ATIVAMENTE, porque quase toda conversa que chegou à reunião tem pelo menos uma. Servem: vontade de começar ("quero começar logo"), decisão tomada ("isso já tá decidido"), o objetivo ou sonho dito por ele ("quero sair do CLT até o fim do ano"), o motivo de ser agora, confirmação de que tem o investimento ("o investimento eu tenho"), autonomia para decidir, elogio ou identificação com o que foi apresentado ("era exatamente isso que eu procurava"), compromisso com a reunião, algo que ele já construiu e de que se orgulha. Prefira as mais fortes e de assuntos diferentes. PROIBIDO citar fala que possa desanimar o closer: preço caro, dúvida, medo, desconfiança, "vou pensar", falta de dinheiro ou de tempo, reclamação, dor contada em tom negativo. Sem paráfrase e sem falas do vendedor. Só devolva [] se o lead realmente não disse nada de positivo.
+- "abertura" (bloco "Como iniciar a reunião"): a fala com que o CLOSER abre a reunião, pronta para ler em voz alta. É um EXTRA: não substitui o corpo do relatório. 4 a 6 frases curtas, na primeira pessoa, tom cordial e seguro, NESTA ORDEM: (1) cumprimenta o lead pelo nome — e quem mais vai participar, se o lead disse que vem alguém (pelo nome só se ele disse o nome) — e diz que o pré-vendedor (pelo nome) passou o contexto; (2) resume o MOMENTO dele com 2 ou 3 FATOS concretos da conversa: o que faz ou vende, há quanto tempo, os números que ele deu, o que já tentou; (3) o objetivo ou o motivo dele, de preferência com as palavras dele; (4) confirma com o lead: "É isso mesmo? Mudou alguma coisa de lá pra cá?"; (5) combina a reunião: o que vai acontecer agora ("Hoje quero entender melhor [o ponto que ficou em aberto] e te mostrar como a gente [o que ele quer resolver]; no final você me diz se faz sentido pra você"). Use SOMENTE o que apareceu na conversa (um conferente checa cada fato): sem preço, proposta, desconto ou promessa de resultado. Se uma parte do roteiro não apareceu na conversa, pule essa parte em vez de inventar. Sem o nome do pré-vendedor, diga "meu time".
 - "consciencia": { "nivel", "titulo", "fala", "porque" } conforme a seção NÍVEL DE CONSCIÊNCIA e TÍTULO E FALA DO NÍVEL.
 - "perfil": { "tipo", "evidencia", "conduzir", "evitar" } conforme a seção PERFIL DO LEAD.
 - "conversa": 6 a 9 frases do desenrolar, com o nome do pré-vendedor e do lead e o jeito do lead (seção COMO FOI A CONVERSA).
@@ -406,7 +408,7 @@ function montarUserPrompt(historicoFormatado, nomeContato, nomeSdr) {
     : '';
   const sdr = String(nomeSdr || '').trim();
   if (sdr) {
-    bloco += `\nNOME DO PRÉ-VENDEDOR (quem atendeu antes): "${sdr}". Use no campo "conversa" ("${sdr} explicou que...").\n`;
+    bloco += `\nNOME DO PRÉ-VENDEDOR (quem atendeu antes): "${sdr}". Use no campo "abertura" ("o ${sdr} me passou aqui...") e no campo "conversa" ("${sdr} explicou que...").\n`;
   }
   return montarUserPromptBase(historicoFormatado, bloco);
 }
@@ -481,7 +483,8 @@ function normalizarAnalise(a) {
 function normalizarDados(dados) {
   const out = {};
   out.lead = typeof dados.lead === 'string' ? dados.lead.trim() : '';
-  // "Como iniciar a reunião" (abertura) e a "frase de impacto" saíram do report.
+  // "Como iniciar a reunião": a fala com que o closer abre a reunião (a "frase de impacto" saiu do report).
+  out.abertura = typeof dados.abertura === 'string' ? dados.abertura.trim() : '';
 
   out.resumo = Array.isArray(dados.resumo)
     ? dados.resumo
@@ -588,6 +591,11 @@ const REPORT_TOOL = {
         description: '1 a 3 falas EXATAS (verbatim) do LEAD que animam o closer: vontade de começar, decisão, objetivo, motivo de ser agora, investimento confirmado, identificação com a proposta. Nada que desanime. [] só se não houver nenhuma fala positiva.',
         items: { type: 'string' },
       },
+      abertura: {
+        type: 'string',
+        description:
+          'Fala pronta para o closer ABRIR a reunião (4 a 6 frases curtas, primeira pessoa): cumprimenta o lead pelo nome (e quem mais vem, se ele disse) e cita o pré-vendedor que passou o contexto; resume o momento dele com 2 ou 3 fatos concretos da conversa (o que faz, números, o que já tentou); o objetivo/motivo dele; confirma ("É isso mesmo? Mudou alguma coisa?"); e combina o que vai acontecer na reunião. Só com o que apareceu na conversa; sem preço nem proposta.',
+      },
       consciencia: {
         type: 'object',
         description: 'Nível de consciência do lead, julgado só pelo que ele disse ou demonstrou na conversa.',
@@ -687,7 +695,7 @@ const REPORT_TOOL = {
         },
       },
     },
-    required: ['lead', 'resumo', 'secoes', 'timing', 'alavancas', 'consciencia', 'perfil', 'conversa', 'analise'],
+    required: ['lead', 'resumo', 'secoes', 'timing', 'alavancas', 'abertura', 'consciencia', 'perfil', 'conversa', 'analise'],
   },
 };
 

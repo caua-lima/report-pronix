@@ -333,7 +333,46 @@ function render(doc, dados) {
     });
     doc.moveDown(0.4);
   }
-  // "Frase de impacto" e "Como iniciar a reunião" saíram do report.
+  // ---- Como iniciar a reunião (fala pronta) — POR ÚLTIMO: é o que o closer usa ao vivo ----
+  if (dados.abertura) {
+    doc.moveDown(0.5);
+    const pad = 12;
+    const wTxt = larg - pad * 2 - 4;
+    // Pontos-chave (Investimento/Motivação/Decisor/Urgência) logo abaixo da fala: entre uma call e outra o closer bate
+    // o olho só neste card e já tem o essencial, sem rolar até a tabela do topo (é o que o resumo já trouxe).
+    const normalizado = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const pontosChave = ['investimento', 'motiva', 'decisor', 'urgenc']
+      .map((alvo) => (dados.resumo || []).find((r) => normalizado(r.rotulo).includes(alvo)))
+      .filter(Boolean);
+    // Escreve o conteúdo a partir de (x, y) e devolve onde terminou. Roda primeiro num documento de rascunho para
+    // medir a altura EXATA do cartão (a estimativa deixava um vão vazio embaixo) e depois no PDF de verdade.
+    const escrever = (d, x, y) => {
+      d.font('Helvetica-Bold').fontSize(8.5).fillColor(OURO_ESC)
+        .text('COMO INICIAR A REUNIÃO', x, y, { width: wTxt, characterSpacing: 0.5 });
+      d.font('Helvetica-Oblique').fontSize(10.5).fillColor('#1f2937')
+        .text(`“${dados.abertura}”`, x, d.y + 6, { width: wTxt, lineGap: 1.5 });
+      if (pontosChave.length) {
+        const ly = d.y + 6;
+        d.save().moveTo(x, ly).lineTo(x + 40, ly).lineWidth(1).strokeColor(BORDA).stroke().restore();
+        d.y = ly + 6;
+        pontosChave.forEach((p) => {
+          d.font('Helvetica-Bold').fontSize(8.5).fillColor(OURO_ESC).text(`${p.rotulo}: `, x, d.y, { continued: true, width: wTxt });
+          d.font('Helvetica').fontSize(8.5).fillColor('#44403c').text(String(p.valor), { width: wTxt, lineGap: 1 });
+          d.y += 2;
+        });
+      }
+      return d.y;
+    };
+    const rascunho = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: true });
+    const alturaCartao = Math.ceil(escrever(rascunho, 0, 0)) + pad * 2;
+    novaPaginaSePreciso(doc, alturaCartao + 12);
+    const y0 = doc.y;
+    doc.save().roundedRect(MARGIN, y0, larg, alturaCartao, 9).fillAndStroke(CLARO, BORDA).restore();
+    doc.save().rect(MARGIN + 1, y0 + 1, 4, alturaCartao - 2).fill(OURO).restore();
+    escrever(doc, MARGIN + pad + 4, y0 + pad);
+    doc.y = y0 + alturaCartao + 16;
+    doc.x = MARGIN;
+  }
 }
 
 const MAX_PAGINAS = 2;

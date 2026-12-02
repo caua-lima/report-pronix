@@ -102,7 +102,8 @@ test('a resposta da IA é limpa: listas sem vazios e com teto; campos ausentes n
   assert.deepEqual(d.alavancas, [{ fala: 'eu decido sozinho', usar: 'devolver na decisão' }], 'sem fala ou sem uso, sai');
   assert.equal(normalizarDados({ lead: 'X', resumo: [], secoes: [], timing: { status: 'inventado', titulo: 'T' } }).timing.status, 'avaliando');
   assert.equal(normalizarDados({ lead: 'X', resumo: [], secoes: [], timing: { status: 'pronto' } }).timing, null, 'sem título, sem timing');
-  assert.equal(d.abertura, undefined, 'a abertura saiu do report');
+  assert.equal(d.abertura, '', 'sem abertura na resposta: fica vazia (o PDF não mostra o bloco)');
+  assert.equal(normalizarDados({ lead: 'X', resumo: [], secoes: [], abertura: '  Oi Marcos!  ' }).abertura, 'Oi Marcos!', 'a abertura voltou ao report');
   assert.equal(d.frase_impacto, undefined, 'a frase de impacto saiu do report');
   assert.deepEqual(d.sinais_compra, ['s1', 's2']);
 
@@ -128,13 +129,14 @@ test('PDF: timing do lead, sinais de compra e "Como foi a conversa" aparecem, na
   assert.ok(paginas(buf) <= 2);
 });
 
-test('PDF: "Portas que devem ser fechadas" e "Coisas para usar contra o lead"; sem frase de impacto e sem "Como iniciar a reunião"', async () => {
+test('PDF: "Portas que devem ser fechadas" e "Coisas para usar contra o lead"; sem frase de impacto e COM "Como iniciar a reunião"', async () => {
   const t = textoDoPdf(await gerarPdfBuffer(BASE));
   for (const x of ['Portas que devem ser fechadas', 'Sócio: decide com o irmão', 'Coisas para usar contra o lead', 'Estou há 10 anos na mesma loja', 'em 10 anos o caminho atual']) assert.ok(t.includes(x), 'faltou: ' + x);
   const pos = (x) => t.indexOf(x);
   assert.ok(pos('Portas que devem ser fechadas') < pos('Coisas para usar contra o lead'));
   assert.ok(pos('Coisas para usar contra o lead') < pos('Nas palavras do lead'));
-  assert.ok(!t.includes('COMO INICIAR A REUNIÃO') && !t.includes('O Cauã me passou aqui'), 'sem a abertura');
+  assert.ok(t.includes('COMO INICIAR A REUNIÃO') && t.includes('O Cauã me passou aqui'), 'com a abertura');
+  assert.match(t, /COMO INICIAR A REUNIÃO[\s\S]*Investimento:[\s\S]*Decisor/, 'os pontos-chave logo abaixo da fala');
   assert.ok(!t.includes('Só falta o caminho'), 'sem a frase de impacto');
 });
 
@@ -149,8 +151,9 @@ test('PDF: sem consciência boa e sem sinais, o cartão escuro nem aparece', asy
   assert.ok(!t.includes('TIMING DO LEAD') && !t.includes('SINAIS DE COMPRA'));
 });
 
-test('PDF: report antigo (sem os campos novos) sai sem quebrar, já sem a abertura', async () => {
+test('PDF: report antigo (sem os campos novos nem a abertura) sai sem quebrar', async () => {
   const antigo = { ...BASE };
+  delete antigo.abertura;
   delete antigo.timing;
   delete antigo.alavancas;
   delete antigo.conversa;
