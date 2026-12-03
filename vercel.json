@@ -9,11 +9,5 @@
       "source": "/(.*)",
       "destination": "/api/index"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/rd",
-      "schedule": "0 10 * * *"
-    }
   ]
 }

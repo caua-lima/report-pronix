@@ -79,6 +79,20 @@ app.use((req, res, next) => {
   next();
 });
 
+// O Report PRONIX foi desligado: tudo passou para o PRONIX Closer Report. O painel leva para lá e a API responde
+// "desligado" (a extensão antiga mostra a mensagem). Os dados continuam guardados. Fica ligado só o webhook do
+// Pronix Club (o CRM manda os eventos para este endereço). Para religar: PRONIX_LIGADO=1 na Vercel.
+const CLOSER_URL = process.env.CLOSER_URL || 'https://report-closer.vercel.app';
+app.use((req, res, next) => {
+  // na Vercel (produção) vale sempre; local e nos testes, só com PRONIX_DESLIGADO=1
+  if (process.env.PRONIX_LIGADO === '1' || !(process.env.VERCEL || process.env.PRONIX_DESLIGADO === '1')) return next();
+  if (req.path.startsWith('/api/pronix-club/webhook')) return next();
+  if (req.path.startsWith('/api/')) {
+    return res.status(410).json({ erro: `O Report PRONIX foi desligado. Use o PRONIX Closer Report (${CLOSER_URL}) e a extensão dele.`, desligado: true, closer: CLOSER_URL });
+  }
+  return res.redirect(302, CLOSER_URL + '/');
+});
+
 // ---------------------------------------------------------------------------
 // Autenticação
 // ---------------------------------------------------------------------------
