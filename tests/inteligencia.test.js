@@ -524,7 +524,7 @@ test('base antiga (4 campos) passa para a recomendada uma vez, guardando os text
   assert.equal(b.script, PADRAO.script);
   assert.equal(b.temAnterior, true);
   const gravado = JSON.parse(fs.readFileSync(arqBase(), 'utf8'));
-  assert.equal(gravado.versao, 3);
+  assert.equal(gravado.versao, require('../src/baseInicial').VERSAO);
   assert.deepEqual(gravado.anterior, { script: 'ROTEIRO ANTIGO', oferta: 'OFERTA ANTIGA', perfil: 'PERFIL ANTIGO', atualizadoEm: '2026-09-01T10:00:00.000Z' });
 
   // pelo painel: gestor edita um campo; os outros ficam
@@ -585,7 +585,7 @@ test('resultados e inteligência usam só os reports do master; a equipe entra a
   assert.ok(intelTodos.matriz.some((c) => c.nome === 'Rafa Lima'));
 });
 
-test('base v2 → v3: campo que ninguém editou recebe o texto novo; o que o master escreveu fica', async () => {
+test('base de versão anterior → atual: campo que ninguém editou recebe o texto novo; o que o master escreveu fica', async () => {
   const { PADROES_ANTIGOS } = require('../src/baseInicial');
   const crypto = require('crypto');
   const digital = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16);
@@ -603,10 +603,22 @@ test('base v2 → v3: campo que ninguém editou recebe o texto novo; o que o mas
   assert.equal(b.perfil, 'PERFIL QUE O MASTER ESCREVEU', 'edição do master não é sobrescrita');
   assert.equal(b.recomendada, false);
   const gravado = JSON.parse(fs.readFileSync(arqBase(), 'utf8'));
-  assert.equal(gravado.versao, 3);
+  assert.equal(gravado.versao, require('../src/baseInicial').VERSAO);
   assert.deepEqual(gravado.anterior, { script: 'ROTEIRO DA V1' }, 'o que estava guardado da v1 continua restaurável');
   assert.equal((await baseMod.ler()).perfil, 'PERFIL QUE O MASTER ESCREVEU', 'segunda leitura não mexe de novo');
   PADROES_ANTIGOS.delete(digital(antigo));
+  fs.rmSync(arqBase());
+});
+
+test('base v3 → v4 (auditoria de novembro): o texto v3 que ninguém editou vira o novo; o editado fica', async () => {
+  const v3 = require('./fixtures/baseV3');
+  fs.writeFileSync(arqBase(), JSON.stringify({ versao: 3, ...v3, objecoes: 'OBJEÇÕES QUE O MASTER ESCREVEU', atualizadoEm: '2026-11-01T10:00:00.000Z' }));
+  const b = await baseMod.ler();
+  for (const c of ['perfil', 'script', 'qualificacao']) assert.equal(b[c], PADRAO[c], c + ' recebe o texto v4');
+  assert.equal(b.objecoes, 'OBJEÇÕES QUE O MASTER ESCREVEU');
+  assert.match(b.qualificacao, /tem alguém que é importante que esteja na reunião/);
+  assert.match(b.perfil, /renda extra, nenhum comprou/);
+  assert.match(b.objecoes + PADRAO.objecoes, /dois horários concretos/);
   fs.rmSync(arqBase());
 });
 

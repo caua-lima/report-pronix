@@ -3,7 +3,10 @@
 // Base de conhecimento recomendada (v3). Montada a partir do material da casa — scripts de
 // diagnóstico do closer (planilha "SCRIPTS - Diagnóstico"), apresentações Performance e Aceleração,
 // contratos PRX Performance e PRX Acelera, notícias públicas sobre a empresa — e, na v3, da análise
-// de 12 reuniões de closer que terminaram em venda (docs/analise-calls-vendas.md).
+// de 12 reuniões de closer que terminaram em venda (docs/analise-calls-vendas.md). Na v4, da auditoria
+// da pré-venda de novembro de 2026 (01 a 24/11): 109 reports de handoff, 127 conversas do WhatsApp com
+// 363 áudios transcritos, 76 transcrições e 80 análises de call do CRM, 27 vendas. Os números são
+// direção, não regra: as amostras são pequenas.
 //
 // É o texto que entra quando o campo ainda não foi escrito, e o que o botão "Usar a base
 // recomendada" aplica. O master edita tudo pela aba Base; nada aqui fica preso no código.
@@ -11,7 +14,7 @@
 // Fora daqui de propósito: linhas de negociação e pisos de preço (é assunto do closer e do gestor)
 // e qualquer dado de cliente das reuniões analisadas.
 
-const VERSAO = 3;
+const VERSAO = 4;
 
 const empresa = `PRONIX (antiga VDV Group / "Viver de Vendas") — empresa de educação e consultoria para quem vende produto FÍSICO em marketplace, com foco em Mercado Livre. Razão social PRONIX EDUCAÇÃO LTDA, sede física em Mogi Guaçu/SP (em frente à prefeitura; o cliente pode visitar).
 
@@ -84,6 +87,15 @@ QUEM COMPRA, NA PRÁTICA (padrões das reuniões que fecharam):
 - Lojista físico que não consegue crescer ou sair da loja; CLT ou bancário montando o plano B; quem acabou de sair do emprego; empresário cuja renda principal caiu; quem já vende e não lucra (Ads comendo a margem, reputação caindo, Full sem uso).
 - O motivo de ser AGORA quase nunca é dinheiro puro: é tempo com a família, cansaço de trabalhar para os outros, medo de depender de uma renda só, vontade de se provar.
 
+O QUE SEPARA QUEM COMPRA DE QUEM SÓ OLHA (auditoria de novembro de 2026):
+- RENDA PRINCIPAL x RENDA EXTRA: entre os leads que disseram querer só renda extra, nenhum comprou. "Quero que seja minha principal fonte de renda" é o sinal mais forte de compra; "renda extra" sem aprofundar é sinal fraco e precisa de motivo concreto.
+- Quem compra pergunta COMO FUNCIONA A OPERAÇÃO (5 de 17 compradores, contra 1 de 66 não compradores). Pergunta sobre operação é interesse de verdade: registre.
+- Confirma o investimento sem hesitar ("sim, tranquilo"; "já passei desse valor").
+- Traz o cônjuge para a reunião, às vezes por iniciativa própria.
+- O valor do formulário NÃO é teto: quem marcou R$3 a 5 mil pagou de R$12 mil a R$75 mil. Não descarte nem rebaixe o lead pelo valor do formulário.
+- Lead que manda áudio avança mais (53% das conversas que chegaram à reunião, contra 20% das que se perderam). Áudio longo do lead contando a história é sinal de engajamento.
+- EMPRESA GRANDE (estoque ou faturamento de centenas de milhares, rede, distribuidora): poucas vendas (0 de 4 reuniões até 18/11). Costuma querer "mais um canal", não trocar de vida. Marque no relatório "empresa grande, quer mais um canal" para o closer conduzir diferente.
+
 DOIS TIPOS DE LEAD — a meta de cada um muda a reunião inteira:
 - DO ZERO. Caminho: 10 primeiras vendas para ativar a reputação → produtos bons → anunciar do jeito certo → escalar → avançar na logística (agências, Full) → vendas diárias. Importa: reserva para o primeiro estoque, o que já tentou, quanto tempo por dia tem.
 - JÁ VENDE. Caminho: produtos melhores → fornecedores → anunciar certo → escalar → logística → passar dos R$100 mil/mês e lucrar mais. Importa (o closer usa estes números): faturamento mensal e margem, ACOS dos anúncios (acima de ~10% é gasto errado), se tem Full liberado e se usa, cor da reputação, quantos produtos vende, estoque, por que acha que não escala.
@@ -99,6 +111,8 @@ FORA DO PERFIL, OU QUE PRECISA SER ALINHADO ANTES DA REUNIÃO:
 
 REGRA DE QUALIFICAÇÃO POR PORTE: lead com estrutura evidente — distribuidora, rede de lojas, faturamento alto, estoque grande — NÃO passa por qualificação financeira; a capacidade já está demonstrada pelo porte. Registre o porte como capacidade e NÃO trate a ausência de conversa sobre valor como pendência ou falha do SDR.
 
+PERFIL COMPORTAMENTAL É HIPÓTESE, NÃO RÓTULO: o perfil lido no WhatsApp bateu com o que apareceu na call em só 55% das reuniões (42 de 76). O "dominante" do WhatsApp quase sempre é quem responde curto; na call, muitas vezes se mostra inseguro ou conta histórias. Descreva o COMPORTAMENTO observado ("responde curto e direto", "manda áudios longos contando a história", "pergunta muito de garantia") junto do perfil, e deixe claro que o closer confirma nos primeiros minutos.
+
 COMO CADA PERFIL DE LEAD COSTUMA FECHAR (para orientar o closer):
 - Analítico: quer números, margem, tempo de retorno e contrato. Fecha com ROI, validação de produto em estoque pequeno e garantia por escrito.
 - Cético: pergunta pelas "partes tristes", teme golpe. Fecha com garantia em contrato, honestidade sobre o que pode dar errado e casos de quem começou sem nada.
@@ -107,7 +121,18 @@ COMO CADA PERFIL DE LEAD COSTUMA FECHAR (para orientar o closer):
 - Relacional: quer confiar na pessoa. Fecha com conexão verdadeira e atendimento humano.
 - Entusiasta: quer começar já. Só precisa de plano concreto e checagem de viabilidade.`;
 
-const script = `O PRÉ-VENDEDOR levanta estes pontos (ordem do roteiro):
+const script = `O ROTEIRO QUE FUNCIONA NO WHATSAPP (agenda automática, no dia da reunião; texto curto e padronizado, o aprofundamento vai por áudio e por ligação):
+1. ABERTURA: "Sou [nome], especialista em Mercado Livre do time do Hugo Vasconcelos. Você agendou sua reunião para [dia/hora]. Posso confirmar?"
+2. PONTE: "Pra eu deixar tudo preparado para a nossa reunião, preciso entender teu cenário."
+3. MOTIVO: "O que te fez procurar um acompanhamento profissional para vender no Mercado Livre?" Deixe o lead falar.
+4. AMBIÇÃO E DOR: "A ideia é ser tua principal fonte de renda?" (94% de resposta, cerca de 34 palavras em média) e "você trabalha com o que hoje? O que te faz querer outro modelo de negócio? O que está pegando aí?"
+5. DECISOR: "Tem alguém que é importante que esteja na reunião com você?" Quem for citado é convidado.
+6. DINHEIRO, POR ÚLTIMO: "Você colocou que tem +R$5 mil. É um valor tranquilo?" Versão aberta, que rende mais: "se fizer sentido, até quanto você colocaria no começo?". E a forma de pagamento: "para investir, você costuma usar cartão?"
+7. PASSAGEM: explicar a reunião em duas linhas (o que é, que é por vídeo, cerca de 1h30, de preferência no computador e em lugar tranquilo), compromisso ("posso contar 100% com você?"), grupo no WhatsApp com o especialista e o report.
+
+RECHECAGEM: reunião no mesmo dia = confirmar na abertura, avisar a hora do grupo e criar o grupo com o link. Reunião no dia seguinte = compromisso e despedida no dia, "bom dia, tudo certo para a nossa reunião às [hora]?" de manhã, citando o decisor pelo nome se houver ("junto com a Maria?"). Tom sério e natural, nunca de cobrança.
+
+O PRÉ-VENDEDOR levanta estes pontos (o que o relatório precisa trazer):
 1. ORIGEM/GATILHO: como conheceu a PRONIX, o que chamou a atenção e o que o motivou a procurar ajuda AGORA. Há quanto tempo está nessa situação e o que já fez a respeito.
 2. NÍVEL: já vende no Mercado Livre OU está começando do zero, e com o que trabalha hoje. O closer abre a reunião confirmando exatamente isto ("o pré-vendedor me passou que você está começando do zero / já vende e trabalha com X, é isso mesmo?") — então isto SEMPRE fica claro no relatório.
 3. FILTRO DE MÉTODO: estoque físico, sem dropshipping e sem afiliação; quem executa é o cliente.
@@ -126,7 +151,8 @@ O QUE O CLOSER REALMENTE USA DO RELATÓRIO (visto nas reuniões que fecharam: co
 - O capital, com LIQUIDEZ: quanto está livre hoje. "30 mil" que na verdade são 5 mil em conta e um carro para vender mudam a reunião.
 - O TETO TOTAL que ele imagina investir, somando mentoria e estoque. Lead com "5 mil para tudo" precisa chegar ao closer sabendo a ordem de grandeza do programa.
 - CARTÃO: tem? é dele? tem limite? Em boa parte das vendas o fechamento dependeu só da forma de pagamento.
-- Quem decide junto e se estará na reunião (e em horário em que possa prestar atenção).
+- Quem decide junto e se estará na reunião (e em horário em que possa prestar atenção). Se o lead citou cônjuge ou sócio em qualquer momento, isso aparece, mesmo que ele diga que decide sozinho.
+- Se o lead quer o projeto como RENDA PRINCIPAL ou como renda extra, com as palavras dele.
 - Tempo por dia e em que horário (CLT: noite).
 - EXPERIÊNCIA ANTERIOR: já fez curso, mentoria ou comprou algum sistema? O que deu errado lá? É a informação mais valiosa para o closer de um lead desconfiado.
 - CONCORRENTE: está avaliando outra empresa? O que ela ofereceu?
@@ -181,14 +207,36 @@ SINAIS DE UMA BOA PROSPECÇÃO:
 - O modelo foi alinhado: estoque próprio e execução do cliente.
 - Terminou com próximo passo claro: reunião marcada, quem participa.
 
-ERROS COMUNS: apresentar a mentoria antes de achar a dor; falar mais do que o lead; aceitar "quero ganhar dinheiro" ou "quero renda extra" sem aprofundar; anotar o patrimônio no lugar do dinheiro disponível; não perguntar quem decide; não perguntar se já tentou antes; pular a implicação; prometer resultado ou prazo que só o closer pode tratar.`;
+O QUE AS CONVERSAS DE NOVEMBRO MOSTRARAM SOBRE AS PERGUNTAS:
+- Pergunta ABERTA faz o lead contar a história: motivo, renda principal e convite ao decisor rendem 30 palavras ou mais, quase sempre com a dor de verdade. Pergunta em lista ou de confirmação ("familiar, sócio, cônjuge...?", "é isso?") rende uma palavra: "Sim", "Sócio", "Somente eu".
+- COBRANÇA AFASTA: "desistiu?" e "tem interesse de fato?" tiveram resposta em só 4 de 14 vezes. Quem esfriou não volta por cobrança; volta por ligação, áudio ou dois horários concretos.
+- O DINHEIRO POR ÚLTIMO FUNCIONA: a pergunta de investimento quase nunca perde o lead (1 de 71 perdidos). O lead some antes: ao confirmar a reunião e logo depois do "preciso entender seu cenário". Pergunta de investimento só de confirmação diz pouco; a versão aberta ("até quanto colocaria no começo?") traz a faixa real.
+- DECISOR, A PERGUNTA QUE MAIS PESA: com o cônjuge na call, o lead fechou cerca de 3,5 vezes mais. Em 17 calls apareceu "preciso falar com alguém", e só 2 foram resolvidas na call; em 10 delas o handoff dizia "decide sozinho". Por isso:
+  - Pergunte pela participação ou pela reunião ("tem alguém que vai participar desse projeto com você?", "tem alguém que é importante que esteja na reunião?"), não em lista e não confirmando ("então você decide sem consultar ela, é isso?" rende "tranquilo" e o "preciso falar com ela" aparece na call).
+  - "É só eu" se recheca uma vez, de forma direta ("você toma decisões de investimento sem consultar ninguém antes, é isso mesmo?"). Nunca pergunte se é casado.
+  - Se o lead cita o cônjuge ou o sócio ("tudo que faço falo com ela, mas eu decido"), essa pessoa é decisora: o relatório trata como decisor e indica convidá-la.
+- PRIORIDADE NO CLOSER: entre dois leads parecidos, o que vem com o decisor presente, com timing (quer agora, procura há tempo) e com dor forte é o que mais fecha.
+
+COMO LER A CONVERSA AO AVALIAR A PRÉ-VENDA:
+- Resposta de uma palavra a uma pergunta em lista não fecha o ponto: "Sozinho!" numa lista de opções é AUTORIDADE parcial.
+- Faltou a pergunta de renda principal ou o motivo de ser agora: NECESSIDADE parcial.
+- Faltou forma de pagamento: ORÇAMENTO parcial, mesmo com o valor confirmado.
+- Lead mandou mensagem e ficou sem resposta do pré-vendedor: aponte, é a perda que depende só do SDR.
+
+ERROS COMUNS: apresentar a mentoria antes de achar a dor; falar mais do que o lead; aceitar "quero ganhar dinheiro" ou "quero renda extra" sem aprofundar; anotar o patrimônio no lugar do dinheiro disponível; não perguntar quem decide; não perguntar se já tentou antes; pular a implicação; prometer resultado ou prazo que só o closer pode tratar; cobrar o lead que esfriou ("desistiu?") em vez de ligar ou oferecer horário; deixar mensagem do lead sem resposta; perguntar o decisor em lista ou só confirmando.`;
 
 const objecoes = `COMO A CASA TRATA CADA OBJEÇÃO — com o que de fato funcionou nas reuniões que fecharam. O closer isola todas e deixa a financeira para o fim.
+
+AS MAIS COMUNS NAS CALLS (120 objeções em 80 reuniões de novembro): preço, "vou pensar" e decisor ausente. O pré-vendedor tira três do caminho antes da call:
+- Decisor ausente → convidar para a reunião quem o lead citar.
+- Limite do cartão → perguntar a forma de pagamento e registrar no relatório.
+- Modelo → explicar que a PRONIX ensina a operar a PRÓPRIA loja, com estoque próprio.
 
 "Não tenho limite no cartão / não tenho esse valor agora" (a mais comum; não é objeção de preço) → entrada no Pix e o restante em até 30 dias; cobrança recorrente mensal, que não toma o limite; dois cartões. Tudo que o lead disser sobre cartão, limite e reserva é ouro no relatório.
 "Está pesado para quem está começando" → o closer pergunta: "é a parcela ou o total?", "quanto você tinha se preparado para investir?", "se eu conseguir algo que caiba, a gente decide hoje?". Mostra que a mentoria entra como custo da operação e que o estoque parado ou o gasto errado em anúncios já paga parte dela.
 "E se não funcionar comigo?" → garantia condicional do contrato, dita como ela é: em LUCRO, ao fim de 12 meses, para quem executou. Funcionou melhor quando a cláusula foi lida. Reforçar que o resultado depende de execução e de capital.
 "Vou ficar preso 12 meses" → é o tempo para estruturar a operação (relevância, escala, performance); a saída foi a forma de pagamento mensal, não encurtar o programa.
+"Vou pensar" → quase sempre esconde decisor ausente, dúvida de pagamento ou dúvida do modelo. O closer pergunta o que falta para decidir; na pré-venda, o que evita é ter o decisor na call e a forma de pagamento já conhecida.
 "Preciso falar com meu sócio/esposa/namorada" → não se combate. Pergunta-se cedo quem decide; oferece-se uma conversa a três. O ideal é o decisor já estar na reunião: avise o closer antes.
 "Outra empresa faz tudo por uma porcentagem do faturamento" → não atacar o concorrente. Aqui o valor é fixo e previsível, a conta e o conhecimento ficam com o cliente, e porcentagem fica cara justamente quando o negócio cresce. Subir centenas de anúncios derruba a conversão da conta.
 "Já fiz mentoria e não deu certo" → descobrir O QUE falhou (atendimento, produto fraco, margem, tempo) e responder a isso: grupo com vários especialistas, validação de produto por dados, fornecedores com pedido mínimo baixo.
@@ -197,6 +245,11 @@ const objecoes = `COMO A CASA TRATA CADA OBJEÇÃO — com o que de fato funcion
 "Não tenho tempo" → pilar Dedicação: são cerca de 2 horas por dia, em qualquer horário; quem não tem nenhuma não é perfil.
 "Preciso aparecer em vídeo?" → não. Vender no Mercado Livre não exige exposição.
 "Quero dropshipping / não quero ter estoque" → a casa trabalha com estoque próprio; começa pequeno, validando produto.
+
+ANTES DA REUNIÃO (onde mais se perde lead):
+- "Tive um imprevisto / posso remarcar?" → na mesma mensagem, ofereça dois horários concretos. Nenhum de 10 leads que pediram para remarcar voltou sozinho na mesma semana; os que voltam compram quase como os outros (17% contra 21%). Vale insistir.
+- Lead que some antes da reunião → até 1h antes, ligar; se não atender, mandar áudio. Ligação resgata: lead que só atendeu na sexta tentativa virou venda.
+- Desqualificação: 7 em cada 10 desqualificados desistiram ou sumiram, e só 9% caíram por dinheiro, perfil ou preço. A maioria desiste antes de entender o que é a reunião: explique em duas linhas o que é, quanto dura e que é por vídeo.
 
 DORES QUE O LEAD COSTUMA TRAZER E O CAMINHO QUE A CASA MOSTRA (o que fazer, nunca o como):
 - "Não sei por onde começar" → abrir a conta (melhor CNPJ), ativar a reputação com as 10 primeiras vendas, definir os produtos e anunciar bem.
@@ -215,6 +268,7 @@ const PADRAO = { empresa, oferta, perfil, script, qualificacao, objecoes };
 // ainda está igual a um destes (ninguém editou) recebe o texto novo; o que o master editou é mantido.
 const PADROES_ANTIGOS = new Set([
   '1454234b29326b13', '7193e683ca4b5d15', '0b7c41cf8bbd6a5b', '037ff21718fe9894', '8115742c2d05997d', '0401e919da964e10', // v2
+  'aecda3cf2f562f4c', '2b580c7d50911a3b', 'e300876423e5c781', 'a68f799382604282', // v3 (perfil, script, qualificação, objeções)
 ]);
 
 module.exports = { VERSAO, PADRAO, PADROES_ANTIGOS };
