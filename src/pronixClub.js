@@ -7,8 +7,9 @@
 //  - aqui o servidor compara os cards do funil com os da conferência anterior (o que apareceu entrou: criado ali ou
 //    movido de outro funil) e manda um push pelo
 //    ntfy (app grátis no celular, sem conta: basta assinar o tópico).
-// O push NÃO leva dado do lead (o ntfy é um servidor de terceiros): só "Novo lead no Pronix Club". Tocar nele abre a
-// aba Pronix Club do dashboard (com login), onde estão nome, telefone e o botão do WhatsApp — guardados no nosso banco.
+// O push leva o nome e o TELEFONE do lead (pedido do dono: ver o número já na notificação) e o botão "Chamar no
+// WhatsApp". O ntfy é um servidor de terceiros: o tópico é um segredo aleatório — não passe o nome dele para ninguém.
+// Tocar no aviso abre a aba Pronix Club do dashboard (com login), com a lista dos leads.
 // Só lê o CRM. O tópico e o segredo ficam no banco (gerados no dashboard), nunca no código.
 
 const crypto = require('crypto');
@@ -75,13 +76,16 @@ async function leads() {
   return lista.slice().reverse().filter((l) => l && !vistos.has(l.id) && vistos.add(l.id));
 }
 
-/** Push no ntfy, sem dado do lead. Lança se o ntfy recusar. */
-async function enviarPush(topico, { titulo, mensagem, link, prioridade = 5 }) {
+/** Push no ntfy. `whatsapp` (só dígitos, com 55): botão "Chamar no WhatsApp". Lança se o ntfy recusar. */
+async function enviarPush(topico, { titulo, mensagem, link, whatsapp, prioridade = 5 }) {
   const corpo = { topic: topico, title: titulo, message: mensagem, priority: prioridade, tags: ['moneybag'] };
+  const acoes = [];
+  if (whatsapp) acoes.push({ action: 'view', label: 'Chamar no WhatsApp', url: `https://wa.me/${whatsapp}`, clear: true });
   if (link) {
     corpo.click = link;
-    corpo.actions = [{ action: 'view', label: 'Ver o lead', url: link, clear: true }];
+    acoes.push({ action: 'view', label: 'Ver o lead', url: link, clear: true });
   }
+  if (acoes.length) corpo.actions = acoes;
   const r = await fetch(NTFY(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(`O ntfy recusou o aviso (${r.status}).`);
 }
@@ -212,9 +216,11 @@ async function verificar({ agora = new Date(), link } = {}) {
         .slice(0, MAX_POR_RODADA);
       await db.setJson(CHAVE_RETRATO, truncado ? [...new Set([...retrato, ...ids])].slice(-5000) : ids);
     }
-    // primeiro guarda os leads (nome e telefone ficam no nosso banco), depois um push só, sem dado do lead
+    // primeiro guarda os leads (nome e telefone ficam no nosso banco), depois um push só, com nome e telefone
+    const avisados = [];
     for (const d of novos) {
       const tel = telefoneDe(await telefoneDoCard(d));
+      avisados.push({ nome: leadDoCard(d) || 'Lead', telefone: tel.bonito, whatsapp: tel.whatsapp });
       await db.push(CHAVE_LEADS, {
         id: idDe(d),
         nome: leadDoCard(d) || 'Lead',
@@ -228,7 +234,8 @@ async function verificar({ agora = new Date(), link } = {}) {
     if (novos.length) {
       await enviarPush(cfg.topico, {
         titulo: novos.length === 1 ? 'Novo lead no Pronix Club' : `${novos.length} leads novos no Pronix Club`,
-        mensagem: 'Toque para ver o nome, o telefone e chamar no WhatsApp.',
+        mensagem: avisados.map((l) => `${l.nome} — ${l.telefone || 'sem telefone no CRM'}`).join('\n'),
+        whatsapp: avisados.length === 1 ? avisados[0].whatsapp : '',
         link,
       });
     }

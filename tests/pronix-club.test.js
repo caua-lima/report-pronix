@@ -66,7 +66,7 @@ test.after(async () => {
   fs.rmSync(DADOS, { recursive: true, force: true });
 });
 
-test('lead novo no Pronix Club: guarda nome e telefone, avisa uma vez e o push não leva dado do lead', async () => {
+test('lead novo no Pronix Club: guarda nome e telefone, avisa uma vez e o push traz nome e telefone', async () => {
   const antes = new Date(Date.now() - 5 * 24 * 3600e3).toISOString();
   DEALS.push(deal('velho', new Date(Date.now() - 3600e3).toISOString(), 'Lead Antigo')); // já estava antes de ligar
   DEALS.push({ ...deal('p1', antes, 'Lead Parado'), updated_at: new Date().toISOString() }); // estava no funil e só foi editado
@@ -95,7 +95,11 @@ test('lead novo no Pronix Club: guarda nome e telefone, avisa uma vez e o push n
   assert.equal(pushes[0].title, '2 leads novos no Pronix Club');
   assert.match(pushes[0].click, /\/#pronixclub$/);
   const corpo = JSON.stringify(pushes[0]);
-  for (const proibido of ['Lead Novo', '98765', '99876', 'Antigo']) assert.ok(!corpo.includes(proibido), 'o push não leva ' + proibido);
+  // Report Closer: o push traz o nome e o TELEFONE de cada lead novo (pedido do dono); os que já estavam, não.
+  assert.match(pushes[0].message, /Lead Novo Um — \(11\) 98765-4321/);
+  assert.match(pushes[0].message, /Lead Novo Dois — \(21\) 99876-5432/);
+  assert.ok(!corpo.includes('Antigo'), 'o push não leva quem já estava no funil');
+  assert.ok(!(pushes[0].actions || []).some((a) => /wa\.me/.test(a.url)), 'com dois leads, sem botão de WhatsApp (qual seria?)');
 
   // lead MOVIDO de outro funil para o Pronix Club: criado há dias, aparece no funil agora — avisa (o parado, não)
   DEALS.push(deal('m1', antes, 'Lead Movido'));
