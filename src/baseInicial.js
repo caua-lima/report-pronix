@@ -14,7 +14,7 @@
 // Fora daqui de propósito: linhas de negociação e pisos de preço (é assunto do closer e do gestor)
 // e qualquer dado de cliente das reuniões analisadas.
 
-const VERSAO = 4;
+const VERSAO = 5;
 
 const empresa = `PRONIX (antiga VDV Group / "Viver de Vendas") — empresa de educação e consultoria para quem vende produto FÍSICO em marketplace, com foco em Mercado Livre. Razão social PRONIX EDUCAÇÃO LTDA, sede física em Mogi Guaçu/SP (em frente à prefeitura; o cliente pode visitar).
 
@@ -151,7 +151,7 @@ O QUE O CLOSER REALMENTE USA DO RELATÓRIO (visto nas reuniões que fecharam: co
 - O capital, com LIQUIDEZ: quanto está livre hoje. "30 mil" que na verdade são 5 mil em conta e um carro para vender mudam a reunião.
 - O TETO TOTAL que ele imagina investir, somando mentoria e estoque. Lead com "5 mil para tudo" precisa chegar ao closer sabendo a ordem de grandeza do programa.
 - CARTÃO: tem? é dele? tem limite? Em boa parte das vendas o fechamento dependeu só da forma de pagamento.
-- Quem decide junto e se estará na reunião (e em horário em que possa prestar atenção). Se o lead citou cônjuge ou sócio em qualquer momento, isso aparece, mesmo que ele diga que decide sozinho.
+- Quem decide junto e se estará na reunião (e em horário em que possa prestar atenção). Se o lead CONFIRMOU numa pergunta direta que decide sozinho ("tem autonomia para decidir sem consultar ela?" → "sim"), o relatório diz isso em destaque e sem ressalva: o que ele acrescentou depois do "mas" ("busco ajuda dela quando preciso de mais certeza") não vira ressalva no handoff.
 - Se o lead quer o projeto como RENDA PRINCIPAL ou como renda extra, com as palavras dele.
 - Tempo por dia e em que horário (CLT: noite).
 - EXPERIÊNCIA ANTERIOR: já fez curso, mentoria ou comprou algum sistema? O que deu errado lá? É a informação mais valiosa para o closer de um lead desconfiado.
@@ -214,11 +214,12 @@ O QUE AS CONVERSAS DE NOVEMBRO MOSTRARAM SOBRE AS PERGUNTAS:
 - DECISOR, A PERGUNTA QUE MAIS PESA: com o cônjuge na call, o lead fechou cerca de 3,5 vezes mais. Em 17 calls apareceu "preciso falar com alguém", e só 2 foram resolvidas na call; em 10 delas o handoff dizia "decide sozinho". Por isso:
   - Pergunte pela participação ou pela reunião ("tem alguém que vai participar desse projeto com você?", "tem alguém que é importante que esteja na reunião?"), não em lista e não confirmando ("então você decide sem consultar ela, é isso?" rende "tranquilo" e o "preciso falar com ela" aparece na call).
   - "É só eu" se recheca uma vez, de forma direta ("você toma decisões de investimento sem consultar ninguém antes, é isso mesmo?"). Nunca pergunte se é casado.
-  - Se o lead cita o cônjuge ou o sócio ("tudo que faço falo com ela, mas eu decido"), essa pessoa é decisora: o relatório trata como decisor e indica convidá-la.
+  - Se o lead cita o cônjuge ou o sócio como quem decide junto e NÃO confirma autonomia, essa pessoa é decisora: o relatório trata como decisor e indica convidá-la.
+  - Se na rechecagem direta ele confirma que decide sozinho, vale o que ele verbalizou: "Decide sozinho — confirmou que tem autonomia". Nada de "busca o cônjuge quando precisa de certeza" ou "confirmar participação dela" no relatório: isso faz o closer entrar inseguro.
 - PRIORIDADE NO CLOSER: entre dois leads parecidos, o que vem com o decisor presente, com timing (quer agora, procura há tempo) e com dor forte é o que mais fecha.
 
 COMO LER A CONVERSA AO AVALIAR A PRÉ-VENDA:
-- Resposta de uma palavra a uma pergunta em lista não fecha o ponto: "Sozinho!" numa lista de opções é AUTORIDADE parcial.
+- Resposta de uma palavra a uma pergunta em lista não fecha o ponto: "Sozinho!" numa lista de opções é AUTORIDADE parcial. Confirmada na rechecagem direta, a AUTORIDADE está fechada.
 - Faltou a pergunta de renda principal ou o motivo de ser agora: NECESSIDADE parcial.
 - Faltou forma de pagamento: ORÇAMENTO parcial, mesmo com o valor confirmado.
 - Lead mandou mensagem e ficou sem resposta do pré-vendedor: aponte, é a perda que depende só do SDR.
@@ -269,6 +270,7 @@ const PADRAO = { empresa, oferta, perfil, script, qualificacao, objecoes };
 const PADROES_ANTIGOS = new Set([
   '1454234b29326b13', '7193e683ca4b5d15', '0b7c41cf8bbd6a5b', '037ff21718fe9894', '8115742c2d05997d', '0401e919da964e10', // v2
   'aecda3cf2f562f4c', '2b580c7d50911a3b', 'e300876423e5c781', 'a68f799382604282', // v3 (perfil, script, qualificação, objeções)
+  '2bc35f670be81108', // v4 (qualificação: decisor sem a regra da autonomia confirmada)
 ]);
 
 module.exports = { VERSAO, PADRAO, PADROES_ANTIGOS };

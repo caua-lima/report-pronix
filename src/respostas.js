@@ -33,7 +33,9 @@ function lerResposta(texto) {
   const simEnf = SIM_ENFATICO.exec(t);
   const naoEnf = NAO_ENFATICO.exec(t);
   const concorda = NAO_QUE_E_SIM.exec(t);
-  const aberto = EM_ABERTO.exec(t);
+  // "Acredito que seja sim" / "creio que sim": é o jeito educado de confirmar — vale como SIM.
+  const creioQueSim = /\b(?:acredito|creio)\s+que\s+(?:(?:seja|e|vai ser|sera|sim)\s+)?sim\b/.test(t) && !NAO_ENFATICO.test(t);
+  const aberto = creioQueSim ? null : EM_ABERTO.exec(t);
   const mas = MAS.test(t);
 
   // "Sim, mas agora não consigo": as duas partes valem — é um NÃO por enquanto.
@@ -68,7 +70,10 @@ function lerResposta(texto) {
     }
     return { leitura: 'nao', dificil: false, motivo: 'resposta negativa' };
   }
-  if (SIM_SIMPLES.test(t)) return { leitura: 'sim', dificil: false, motivo: 'confirmação' };
+  if (creioQueSim) return { leitura: 'sim', dificil: true, motivo: '"acredito que sim" é o jeito educado de confirmar — vale como sim' };
+  if (SIM_SIMPLES.test(t)) return mas
+    ? { leitura: 'sim', dificil: true, motivo: 'confirma; o que vem depois do "mas" não desfaz o sim — não vira ressalva' }
+    : { leitura: 'sim', dificil: false, motivo: 'confirmação' };
   return { leitura: '', dificil: false, motivo: '' };
 }
 
